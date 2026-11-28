@@ -1,0 +1,33 @@
+name: Benchmark 50 Frames
+on:
+  workflow_dispatch:
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm ci --no-audit --no-fund
+      - name: Run 50-Frame Benchmark
+        run: |
+          node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir=out/bundle
+          START=$(date +%s.%N)
+          node node_modules/@remotion/cli/remotion-cli.js render out/bundle RobloxShort out/bench.mp4 --frames=0-49 --scale=0.5 --muted
+          END=$(date +%s.%N)
+          python3 -c "
+          t = float('$END') - float('$START')
+          fps = 50 / t
+          fpm = fps * 60
+          total_min = (1745 / fps) / 60
+          print('\n' + '='*45)
+          print(f'⏱️  50 Frames Time   : {t:.2f} seconds')
+          print(f'⚡ Render Speed     : {fpm:.1f} frames/min ({t/50:.2f}s/frame)')
+          print(f'🎬 Full 1745 Frames : {total_min:.1f} minutes (~{int(total_min)}m {int((total_min%1)*60)}s)')
+          print('='*45 + '\n')
+          "
