@@ -1,0 +1,47 @@
+/data/data/com.termux/files/usr/lib/python3.14/site-packages/onnxruntime/capi/onnxruntime_validation.py:66: UserWarning: Unsupported platform (android). ONNX Runtime supports Linux, macOS, AIX and Windows platforms, only.
+  warnings.warn(
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+Soundtrack: 37.24s (634 frames), peak 0.60
+  b1         3..   76  In this town, once in your life, your shadow becomes your doppelganger for three days.
+  b2        77..  152  If nobody notices, on night three it takes your place and kills everyone you love.
+  b3       154..  188  Day one. My shadow woke up before me.
+  b4       189..  222  It had my face, my voice, my hoodie.
+  b5       224..  255  At breakfast, my mom hugged it, not me.
+  b6       257..  289  I yelled it was fake. Everyone laughed.
+  b7       290..  328  Day two. My best friend didn't believe me either.
+  b8       330..  365  Day three. It counted down on its fingers.
+  b9       366..  407  At midnight, my family waited in the living room.
+  b10      409..  449  Then my sister noticed the darkness crawling at its feet.
+  w1       453..  463  THAT'S!
+  w2       465..  473  NOT!
+  w3       475..  483  HIM!
+  b11      486..  522  The fake screamed and melted into the floor.
+  b12      523..  583  My family was safe. But in this town, it happens once in your life.
+  b13      585..  621  And tonight, my little sister's shadow stood up.
+Story: src/story/currentStory.ts (634 frames, 8 scenes, 19 camera shots)
+Rule checks: OK (scenes contiguous, cuts every 1-3.5 s, no overlapping actors)
+$ node node_modules/typescript/bin/tsc -p .
+$ node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir=out/bundle
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00019.png --frame=19 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00057.png --frame=57 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00095.png --frame=95 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00133.png --frame=133 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00170.png --frame=170 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00205.png --frame=205 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00239.png --frame=239 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00272.png --frame=272 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00309.png --frame=309 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00347.png --frame=347 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00387.png --frame=387 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00418.png --frame=418 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00451.png --frame=451 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00490.png --frame=490 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00514.png --frame=514 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00538.png --frame=538 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00568.png --frame=568 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00594.png --frame=594 --gl=angle --scale=0.5
+$ node node_modules/@remotion/cli/remotion-cli.js still out/bundle RobloxShort out/preview/shadow_double/f00619.png --frame=619 --gl=angle --scale=0.5
+Contact sheet: out/preview/shadow_double/sheet-1.png
+Contact sheet: out/preview/shadow_double/sheet-2.png

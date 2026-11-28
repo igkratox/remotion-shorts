@@ -1,0 +1,36 @@
+name: Render Remotion Short
+on:
+  workflow_dispatch:
+    inputs:
+      story_file:
+        description: 'Story script path (e.g. stories/the_white_crime.py)'
+        required: true
+        default: 'stories/the_white_crime.py'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm ci --no-audit --no-fund
+      - name: Render Video
+        run: |
+          SKIP_FLAG=""
+          if [ -d "public/audio" ]; then SKIP_FLAG="--skip-tts"; fi
+          python3 -u scripts/make_short.py "${{ github.event.inputs.story_file }}" --render $SKIP_FLAG
+      - name: Upload Final MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-short
+          path: out/*.mp4
+          retention-days: 5

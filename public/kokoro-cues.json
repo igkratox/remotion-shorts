@@ -1,0 +1,1035 @@
+{
+  "durationSeconds": 102.64,
+  "durationInFrames": 1745,
+  "beatTimings": {
+    "b01": {
+      "startSec": 0.15,
+      "endSec": 2.217,
+      "startFrame": 3,
+      "endFrame": 38,
+      "text": "In this town, everyone is black."
+    },
+    "b02": {
+      "startSec": 2.277,
+      "endSec": 5.885,
+      "startFrame": 39,
+      "endFrame": 100,
+      "text": "Dr. Mayor Black controls everything, and he has one very strange rule: being white is illegal."
+    },
+    "b03": {
+      "startSec": 5.945,
+      "endSec": 10.545,
+      "startFrame": 101,
+      "endFrame": 179,
+      "text": "White clothes are banned. Vanilla ice cream is suspicious."
+    },
+    "b04": {
+      "startSec": 10.605,
+      "endSec": 12.755,
+      "startFrame": 180,
+      "endFrame": 217,
+      "text": "White chocolate is a national security threat."
+    },
+    "b05": {
+      "startSec": 12.815,
+      "endSec": 15.682,
+      "startFrame": 218,
+      "endFrame": 267,
+      "text": "And if you say the word snow, you might disappear forever."
+    },
+    "b06": {
+      "startSec": 15.862,
+      "endSec": 18.802,
+      "startFrame": 270,
+      "endFrame": 320,
+      "text": "One day, Pickles walks into the town wearing a completely white outfit."
+    },
+    "b07": {
+      "startSec": 18.882,
+      "endSec": 20.382,
+      "startFrame": 321,
+      "endFrame": 347,
+      "text": "Everyone stops and stares at him."
+    },
+    "b08": {
+      "startSec": 20.462,
+      "endSec": 23.512,
+      "startFrame": 348,
+      "endFrame": 400,
+      "text": "A little kid points at him and screams, MOM! THE MILK MAN IS HERE!"
+    },
+    "b09": {
+      "startSec": 23.592,
+      "endSec": 25.709,
+      "startFrame": 401,
+      "endFrame": 437,
+      "text": "Within seconds, the police surround Pickles."
+    },
+    "b10": {
+      "startSec": 25.829,
+      "endSec": 28.92,
+      "startFrame": 439,
+      "endFrame": 492,
+      "text": "FREEZE! YOU'RE TOO WHITE TO BE OUTSIDE!"
+    },
+    "b11": {
+      "startSec": 29.0,
+      "endSec": 30.963,
+      "startFrame": 493,
+      "endFrame": 526,
+      "text": "Pickles raises his hands and says, Bro, I just came here to buy a sandwich."
+    },
+    "b12": {
+      "startSec": 31.083,
+      "endSec": 32.93,
+      "startFrame": 528,
+      "endFrame": 560,
+      "text": "The police take him straight to Mayor Black."
+    },
+    "b13": {
+      "startSec": 33.05,
+      "endSec": 35.0,
+      "startFrame": 562,
+      "endFrame": 595,
+      "text": "Mayor Black looks at Pickles and laughs."
+    },
+    "b14": {
+      "startSec": 35.08,
+      "endSec": 38.18,
+      "startFrame": 596,
+      "endFrame": 649,
+      "text": "You look like a walking piece of toothpaste!"
+    },
+    "b15": {
+      "startSec": 38.26,
+      "endSec": 41.21,
+      "startFrame": 650,
+      "endFrame": 701,
+      "text": "Pickles replies, At least I don't look like an expired chocolate bar."
+    },
+    "b16": {
+      "startSec": 41.31,
+      "endSec": 43.41,
+      "startFrame": 702,
+      "endFrame": 738,
+      "text": "HOW DARE YOU INSULT MY COLOR!"
+    },
+    "b17": {
+      "startSec": 43.53,
+      "endSec": 49.015,
+      "startFrame": 740,
+      "endFrame": 833,
+      "text": "Pickles replies, Bro, you made being white illegal. Even your country's name sounds like a crayon box!"
+    },
+    "b18": {
+      "startSec": 49.115,
+      "endSec": 56.426,
+      "startFrame": 835,
+      "endFrame": 959,
+      "text": "Mayor Black gets furious. He slams his desk and sentences Pickles to 100 years of community service painting every wall black."
+    },
+    "b19": {
+      "startSec": 56.576,
+      "endSec": 61.125,
+      "startFrame": 962,
+      "endFrame": 1039,
+      "text": "Suddenly, Pickles pulls out a giant white flag. NOOO! PUT THAT THING AWAY!"
+    },
+    "b20": {
+      "startSec": 61.225,
+      "endSec": 65.925,
+      "startFrame": 1041,
+      "endFrame": 1121,
+      "text": "Pickles shouts, IF WHITE IS SO DANGEROUS, WHY ARE YOU ALL SCARED OF A PIECE OF CLOTH?"
+    },
+    "b21": {
+      "startSec": 66.075,
+      "endSec": 68.933,
+      "startFrame": 1123,
+      "endFrame": 1172,
+      "text": "The citizens look at each other and realize how stupid these laws are."
+    },
+    "b22": {
+      "startSec": 69.013,
+      "endSec": 71.263,
+      "startFrame": 1173,
+      "endFrame": 1211,
+      "text": "One by one, they start removing their black paint."
+    },
+    "b23": {
+      "startSec": 71.343,
+      "endSec": 74.243,
+      "startFrame": 1213,
+      "endFrame": 1262,
+      "text": "Soon, everyone begins wearing whatever colors they want."
+    },
+    "b24": {
+      "startSec": 74.363,
+      "endSec": 79.699,
+      "startFrame": 1264,
+      "endFrame": 1355,
+      "text": "Meanwhile, Mayor Black slips on a white banana peel and falls flat on his face. The police arrest him for being too dramatic."
+    },
+    "b25": {
+      "startSec": 79.799,
+      "endSec": 82.773,
+      "startFrame": 1357,
+      "endFrame": 1407,
+      "text": "And just like that, Pickles becomes the new mayor of the town!"
+    },
+    "b26": {
+      "startSec": 82.893,
+      "endSec": 88.613,
+      "startFrame": 1409,
+      "endFrame": 1506,
+      "text": "Pickles introduces three new laws. Everyone can wear any color they want! Vanilla ice cream is free for everyone!"
+    },
+    "b27": {
+      "startSec": 88.693,
+      "endSec": 91.993,
+      "startFrame": 1508,
+      "endFrame": 1564,
+      "text": "And the old mayor must wear a pink unicorn costume every Monday!"
+    },
+    "b28": {
+      "startSec": 92.073,
+      "endSec": 93.786,
+      "startFrame": 1565,
+      "endFrame": 1594,
+      "text": "The citizens celebrate their freedom."
+    },
+    "b29": {
+      "startSec": 93.936,
+      "endSec": 96.186,
+      "startFrame": 1597,
+      "endFrame": 1635,
+      "text": "And that's how Pickles ended racism in this town."
+    },
+    "b30": {
+      "startSec": 96.306,
+      "endSec": 100.906,
+      "startFrame": 1637,
+      "endFrame": 1715,
+      "text": "Well... almost. Because the next morning, someone reports Pickles for wearing white underwear."
+    },
+    "b31": {
+      "startSec": 101.056,
+      "endSec": 101.986,
+      "startFrame": 1718,
+      "endFrame": 1734,
+      "text": "THE END!"
+    }
+  },
+  "captions": [
+    {
+      "startFrame": 3,
+      "endFrame": 10,
+      "text": "In this"
+    },
+    {
+      "startFrame": 11,
+      "endFrame": 26,
+      "text": "town, everyone"
+    },
+    {
+      "startFrame": 27,
+      "endFrame": 37,
+      "text": "is black."
+    },
+    {
+      "startFrame": 39,
+      "endFrame": 44,
+      "text": "Dr. Mayor"
+    },
+    {
+      "startFrame": 45,
+      "endFrame": 54,
+      "text": "Black controls"
+    },
+    {
+      "startFrame": 55,
+      "endFrame": 64,
+      "text": "everything, and"
+    },
+    {
+      "startFrame": 65,
+      "endFrame": 69,
+      "text": "he has"
+    },
+    {
+      "startFrame": 70,
+      "endFrame": 74,
+      "text": "one very"
+    },
+    {
+      "startFrame": 75,
+      "endFrame": 84,
+      "text": "strange rule:"
+    },
+    {
+      "startFrame": 85,
+      "endFrame": 91,
+      "text": "being white"
+    },
+    {
+      "startFrame": 92,
+      "endFrame": 99,
+      "text": "is illegal."
+    },
+    {
+      "startFrame": 101,
+      "endFrame": 119,
+      "text": "White clothes"
+    },
+    {
+      "startFrame": 120,
+      "endFrame": 134,
+      "text": "are banned."
+    },
+    {
+      "startFrame": 135,
+      "endFrame": 150,
+      "text": "Vanilla ice"
+    },
+    {
+      "startFrame": 151,
+      "endFrame": 178,
+      "text": "cream is suspicious."
+    },
+    {
+      "startFrame": 180,
+      "endFrame": 192,
+      "text": "White chocolate"
+    },
+    {
+      "startFrame": 193,
+      "endFrame": 203,
+      "text": "is a national"
+    },
+    {
+      "startFrame": 204,
+      "endFrame": 216,
+      "text": "security threat."
+    },
+    {
+      "startFrame": 218,
+      "endFrame": 226,
+      "text": "And if you"
+    },
+    {
+      "startFrame": 227,
+      "endFrame": 232,
+      "text": "say the"
+    },
+    {
+      "startFrame": 233,
+      "endFrame": 241,
+      "text": "word snow,"
+    },
+    {
+      "startFrame": 242,
+      "endFrame": 249,
+      "text": "you might"
+    },
+    {
+      "startFrame": 250,
+      "endFrame": 266,
+      "text": "disappear forever."
+    },
+    {
+      "startFrame": 270,
+      "endFrame": 275,
+      "text": "One day,"
+    },
+    {
+      "startFrame": 276,
+      "endFrame": 285,
+      "text": "Pickles walks"
+    },
+    {
+      "startFrame": 286,
+      "endFrame": 291,
+      "text": "into the"
+    },
+    {
+      "startFrame": 292,
+      "endFrame": 300,
+      "text": "town wearing"
+    },
+    {
+      "startFrame": 301,
+      "endFrame": 309,
+      "text": "a completely"
+    },
+    {
+      "startFrame": 310,
+      "endFrame": 319,
+      "text": "white outfit."
+    },
+    {
+      "startFrame": 321,
+      "endFrame": 332,
+      "text": "Everyone stops"
+    },
+    {
+      "startFrame": 333,
+      "endFrame": 340,
+      "text": "and stares"
+    },
+    {
+      "startFrame": 341,
+      "endFrame": 346,
+      "text": "at him."
+    },
+    {
+      "startFrame": 348,
+      "endFrame": 354,
+      "text": "A little"
+    },
+    {
+      "startFrame": 355,
+      "endFrame": 362,
+      "text": "kid points"
+    },
+    {
+      "startFrame": 363,
+      "endFrame": 368,
+      "text": "at him"
+    },
+    {
+      "startFrame": 369,
+      "endFrame": 378,
+      "text": "and screams,"
+    },
+    {
+      "startFrame": 379,
+      "endFrame": 385,
+      "text": "MOM! THE"
+    },
+    {
+      "startFrame": 386,
+      "endFrame": 392,
+      "text": "MILK MAN"
+    },
+    {
+      "startFrame": 393,
+      "endFrame": 399,
+      "text": "IS HERE!"
+    },
+    {
+      "startFrame": 401,
+      "endFrame": 413,
+      "text": "Within seconds,"
+    },
+    {
+      "startFrame": 414,
+      "endFrame": 421,
+      "text": "the police"
+    },
+    {
+      "startFrame": 422,
+      "endFrame": 436,
+      "text": "surround Pickles."
+    },
+    {
+      "startFrame": 439,
+      "endFrame": 493,
+      "text": "FREEZE! YOU'RE TOO WHITE TO BE OUTSIDE!"
+    },
+    {
+      "startFrame": 493,
+      "endFrame": 499,
+      "text": "Pickles raises"
+    },
+    {
+      "startFrame": 500,
+      "endFrame": 503,
+      "text": "his hands"
+    },
+    {
+      "startFrame": 504,
+      "endFrame": 507,
+      "text": "and says,"
+    },
+    {
+      "startFrame": 508,
+      "endFrame": 513,
+      "text": "Bro, I just"
+    },
+    {
+      "startFrame": 514,
+      "endFrame": 517,
+      "text": "came here"
+    },
+    {
+      "startFrame": 518,
+      "endFrame": 520,
+      "text": "to buy"
+    },
+    {
+      "startFrame": 521,
+      "endFrame": 525,
+      "text": "a sandwich."
+    },
+    {
+      "startFrame": 528,
+      "endFrame": 535,
+      "text": "The police"
+    },
+    {
+      "startFrame": 536,
+      "endFrame": 541,
+      "text": "take him"
+    },
+    {
+      "startFrame": 542,
+      "endFrame": 554,
+      "text": "straight to Mayor"
+    },
+    {
+      "startFrame": 555,
+      "endFrame": 559,
+      "text": "Black."
+    },
+    {
+      "startFrame": 562,
+      "endFrame": 570,
+      "text": "Mayor Black"
+    },
+    {
+      "startFrame": 571,
+      "endFrame": 584,
+      "text": "looks at Pickles"
+    },
+    {
+      "startFrame": 585,
+      "endFrame": 594,
+      "text": "and laughs."
+    },
+    {
+      "startFrame": 596,
+      "endFrame": 605,
+      "text": "You look"
+    },
+    {
+      "startFrame": 606,
+      "endFrame": 623,
+      "text": "like a walking"
+    },
+    {
+      "startFrame": 624,
+      "endFrame": 648,
+      "text": "piece of toothpaste!"
+    },
+    {
+      "startFrame": 650,
+      "endFrame": 662,
+      "text": "Pickles replies,"
+    },
+    {
+      "startFrame": 663,
+      "endFrame": 668,
+      "text": "At least"
+    },
+    {
+      "startFrame": 669,
+      "endFrame": 674,
+      "text": "I don't"
+    },
+    {
+      "startFrame": 675,
+      "endFrame": 681,
+      "text": "look like"
+    },
+    {
+      "startFrame": 682,
+      "endFrame": 689,
+      "text": "an expired"
+    },
+    {
+      "startFrame": 690,
+      "endFrame": 700,
+      "text": "chocolate bar."
+    },
+    {
+      "startFrame": 702,
+      "endFrame": 740,
+      "text": "HOW DARE YOU INSULT MY COLOR!"
+    },
+    {
+      "startFrame": 740,
+      "endFrame": 755,
+      "text": "Pickles replies,"
+    },
+    {
+      "startFrame": 756,
+      "endFrame": 763,
+      "text": "Bro, you"
+    },
+    {
+      "startFrame": 764,
+      "endFrame": 773,
+      "text": "made being"
+    },
+    {
+      "startFrame": 774,
+      "endFrame": 787,
+      "text": "white illegal."
+    },
+    {
+      "startFrame": 788,
+      "endFrame": 796,
+      "text": "Even your"
+    },
+    {
+      "startFrame": 797,
+      "endFrame": 809,
+      "text": "country's name"
+    },
+    {
+      "startFrame": 810,
+      "endFrame": 820,
+      "text": "sounds like"
+    },
+    {
+      "startFrame": 821,
+      "endFrame": 828,
+      "text": "a crayon"
+    },
+    {
+      "startFrame": 829,
+      "endFrame": 832,
+      "text": "box!"
+    },
+    {
+      "startFrame": 835,
+      "endFrame": 846,
+      "text": "Mayor Black"
+    },
+    {
+      "startFrame": 847,
+      "endFrame": 859,
+      "text": "gets furious."
+    },
+    {
+      "startFrame": 860,
+      "endFrame": 868,
+      "text": "He slams"
+    },
+    {
+      "startFrame": 869,
+      "endFrame": 876,
+      "text": "his desk"
+    },
+    {
+      "startFrame": 877,
+      "endFrame": 890,
+      "text": "and sentences"
+    },
+    {
+      "startFrame": 891,
+      "endFrame": 905,
+      "text": "Pickles to 100"
+    },
+    {
+      "startFrame": 906,
+      "endFrame": 924,
+      "text": "years of community"
+    },
+    {
+      "startFrame": 925,
+      "endFrame": 941,
+      "text": "service painting"
+    },
+    {
+      "startFrame": 942,
+      "endFrame": 952,
+      "text": "every wall"
+    },
+    {
+      "startFrame": 953,
+      "endFrame": 958,
+      "text": "black."
+    },
+    {
+      "startFrame": 962,
+      "endFrame": 980,
+      "text": "Suddenly, Pickles"
+    },
+    {
+      "startFrame": 981,
+      "endFrame": 990,
+      "text": "pulls out"
+    },
+    {
+      "startFrame": 991,
+      "endFrame": 998,
+      "text": "a giant"
+    },
+    {
+      "startFrame": 999,
+      "endFrame": 1011,
+      "text": "white flag."
+    },
+    {
+      "startFrame": 1012,
+      "endFrame": 1021,
+      "text": "NOOO! PUT"
+    },
+    {
+      "startFrame": 1022,
+      "endFrame": 1032,
+      "text": "THAT THING"
+    },
+    {
+      "startFrame": 1033,
+      "endFrame": 1038,
+      "text": "AWAY!"
+    },
+    {
+      "startFrame": 1041,
+      "endFrame": 1055,
+      "text": "Pickles shouts,"
+    },
+    {
+      "startFrame": 1056,
+      "endFrame": 1063,
+      "text": "IF WHITE"
+    },
+    {
+      "startFrame": 1064,
+      "endFrame": 1079,
+      "text": "IS SO DANGEROUS,"
+    },
+    {
+      "startFrame": 1080,
+      "endFrame": 1086,
+      "text": "WHY ARE"
+    },
+    {
+      "startFrame": 1087,
+      "endFrame": 1093,
+      "text": "YOU ALL"
+    },
+    {
+      "startFrame": 1094,
+      "endFrame": 1105,
+      "text": "SCARED OF A"
+    },
+    {
+      "startFrame": 1106,
+      "endFrame": 1120,
+      "text": "PIECE OF CLOTH?"
+    },
+    {
+      "startFrame": 1123,
+      "endFrame": 1131,
+      "text": "The citizens"
+    },
+    {
+      "startFrame": 1132,
+      "endFrame": 1140,
+      "text": "look at each"
+    },
+    {
+      "startFrame": 1141,
+      "endFrame": 1147,
+      "text": "other and"
+    },
+    {
+      "startFrame": 1148,
+      "endFrame": 1155,
+      "text": "realize how"
+    },
+    {
+      "startFrame": 1156,
+      "endFrame": 1164,
+      "text": "stupid these"
+    },
+    {
+      "startFrame": 1165,
+      "endFrame": 1171,
+      "text": "laws are."
+    },
+    {
+      "startFrame": 1173,
+      "endFrame": 1181,
+      "text": "One by one,"
+    },
+    {
+      "startFrame": 1182,
+      "endFrame": 1189,
+      "text": "they start"
+    },
+    {
+      "startFrame": 1190,
+      "endFrame": 1201,
+      "text": "removing their"
+    },
+    {
+      "startFrame": 1202,
+      "endFrame": 1210,
+      "text": "black paint."
+    },
+    {
+      "startFrame": 1213,
+      "endFrame": 1225,
+      "text": "Soon, everyone"
+    },
+    {
+      "startFrame": 1226,
+      "endFrame": 1238,
+      "text": "begins wearing"
+    },
+    {
+      "startFrame": 1239,
+      "endFrame": 1252,
+      "text": "whatever colors"
+    },
+    {
+      "startFrame": 1253,
+      "endFrame": 1261,
+      "text": "they want."
+    },
+    {
+      "startFrame": 1264,
+      "endFrame": 1276,
+      "text": "Meanwhile, Mayor"
+    },
+    {
+      "startFrame": 1277,
+      "endFrame": 1284,
+      "text": "Black slips"
+    },
+    {
+      "startFrame": 1285,
+      "endFrame": 1292,
+      "text": "on a white"
+    },
+    {
+      "startFrame": 1293,
+      "endFrame": 1301,
+      "text": "banana peel"
+    },
+    {
+      "startFrame": 1302,
+      "endFrame": 1308,
+      "text": "and falls"
+    },
+    {
+      "startFrame": 1309,
+      "endFrame": 1317,
+      "text": "flat on his"
+    },
+    {
+      "startFrame": 1318,
+      "endFrame": 1324,
+      "text": "face. The"
+    },
+    {
+      "startFrame": 1325,
+      "endFrame": 1334,
+      "text": "police arrest"
+    },
+    {
+      "startFrame": 1335,
+      "endFrame": 1340,
+      "text": "him for"
+    },
+    {
+      "startFrame": 1341,
+      "endFrame": 1347,
+      "text": "being too"
+    },
+    {
+      "startFrame": 1348,
+      "endFrame": 1354,
+      "text": "dramatic."
+    },
+    {
+      "startFrame": 1357,
+      "endFrame": 1363,
+      "text": "And just"
+    },
+    {
+      "startFrame": 1364,
+      "endFrame": 1372,
+      "text": "like that,"
+    },
+    {
+      "startFrame": 1373,
+      "endFrame": 1385,
+      "text": "Pickles becomes"
+    },
+    {
+      "startFrame": 1386,
+      "endFrame": 1391,
+      "text": "the new"
+    },
+    {
+      "startFrame": 1392,
+      "endFrame": 1402,
+      "text": "mayor of the"
+    },
+    {
+      "startFrame": 1403,
+      "endFrame": 1406,
+      "text": "town!"
+    },
+    {
+      "startFrame": 1409,
+      "endFrame": 1425,
+      "text": "Pickles introduces"
+    },
+    {
+      "startFrame": 1426,
+      "endFrame": 1433,
+      "text": "three new"
+    },
+    {
+      "startFrame": 1434,
+      "endFrame": 1446,
+      "text": "laws. Everyone"
+    },
+    {
+      "startFrame": 1447,
+      "endFrame": 1454,
+      "text": "can wear"
+    },
+    {
+      "startFrame": 1455,
+      "endFrame": 1462,
+      "text": "any color"
+    },
+    {
+      "startFrame": 1463,
+      "endFrame": 1471,
+      "text": "they want!"
+    },
+    {
+      "startFrame": 1472,
+      "endFrame": 1481,
+      "text": "Vanilla ice"
+    },
+    {
+      "startFrame": 1482,
+      "endFrame": 1493,
+      "text": "cream is free"
+    },
+    {
+      "startFrame": 1494,
+      "endFrame": 1505,
+      "text": "for everyone!"
+    },
+    {
+      "startFrame": 1508,
+      "endFrame": 1513,
+      "text": "And the"
+    },
+    {
+      "startFrame": 1514,
+      "endFrame": 1522,
+      "text": "old mayor"
+    },
+    {
+      "startFrame": 1523,
+      "endFrame": 1531,
+      "text": "must wear"
+    },
+    {
+      "startFrame": 1532,
+      "endFrame": 1536,
+      "text": "a pink"
+    },
+    {
+      "startFrame": 1537,
+      "endFrame": 1551,
+      "text": "unicorn costume"
+    },
+    {
+      "startFrame": 1552,
+      "endFrame": 1563,
+      "text": "every Monday!"
+    },
+    {
+      "startFrame": 1565,
+      "endFrame": 1574,
+      "text": "The citizens"
+    },
+    {
+      "startFrame": 1575,
+      "endFrame": 1587,
+      "text": "celebrate their"
+    },
+    {
+      "startFrame": 1588,
+      "endFrame": 1593,
+      "text": "freedom."
+    },
+    {
+      "startFrame": 1597,
+      "endFrame": 1604,
+      "text": "And that's"
+    },
+    {
+      "startFrame": 1605,
+      "endFrame": 1614,
+      "text": "how Pickles"
+    },
+    {
+      "startFrame": 1615,
+      "endFrame": 1624,
+      "text": "ended racism"
+    },
+    {
+      "startFrame": 1625,
+      "endFrame": 1630,
+      "text": "in this"
+    },
+    {
+      "startFrame": 1631,
+      "endFrame": 1634,
+      "text": "town."
+    },
+    {
+      "startFrame": 1637,
+      "endFrame": 1650,
+      "text": "Well... almost."
+    },
+    {
+      "startFrame": 1651,
+      "endFrame": 1659,
+      "text": "Because the"
+    },
+    {
+      "startFrame": 1660,
+      "endFrame": 1671,
+      "text": "next morning,"
+    },
+    {
+      "startFrame": 1672,
+      "endFrame": 1684,
+      "text": "someone reports"
+    },
+    {
+      "startFrame": 1685,
+      "endFrame": 1694,
+      "text": "Pickles for"
+    },
+    {
+      "startFrame": 1695,
+      "endFrame": 1706,
+      "text": "wearing white"
+    },
+    {
+      "startFrame": 1707,
+      "endFrame": 1714,
+      "text": "underwear."
+    },
+    {
+      "startFrame": 1718,
+      "endFrame": 1735,
+      "text": "THE END!"
+    }
+  ]
+}
