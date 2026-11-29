@@ -338,7 +338,7 @@ def scenes(T):
             lambda a, b: shot(a, b, [10, 14.5, 58], [8, 13.5, 52], [0, 5.2, 34], [0, 5.2, 26], 60),
         ])
         + split_shots(b07, b09, [
-            lambda a, b: doorway_peek(a, b, [-9.5, 0.24, 27], [0, 0, 28], side=6.0, back=7.5),
+            lambda a, b: doorway_peek(a, b, [-9.5, 0.24, 27], [0, 0, 28], side=7.2, back=8.5),
             lambda a, b: dutch_close(a, b, [-9.5, 0.24, 32], dist=9.5, side=-1.5, tilt_deg=7.5),
         ])
         + split_shots(b09, S3, [
@@ -666,7 +666,7 @@ def scenes(T):
     s8_cams = (
         cover(S8, b27, [
             lambda a, b: low_angle(a, b, [-3.0, 0, 22], dist=14.0, side=-1.5),
-            lambda a, b: over_shoulder(a, b, [-3.0, 0, 22], [9.5, 0.24, 28], side=-2.0, back=4.8),
+            lambda a, b: over_shoulder(a, b, [-3.0, 0, 22], [9.5, 0.24, 28], side=-3.6, back=6.5),
         ], target_sec=2.8)
         + split_shots(b27, b28, [
             lambda a, b: dutch_close(a, b, [3.0, 0, 22], dist=8.5, tilt_deg=6.5),
