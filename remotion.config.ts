@@ -22,4 +22,7 @@ if (isAndroid) {
       path.join(process.cwd(), 'node_modules', '@remotion', 'compositor-linux-arm64-gnu'),
     );
   }
+} else {
+  Config.setChromiumDisableWebSecurity(true);
+  Config.setChromiumHeadlessMode(true);
 }
