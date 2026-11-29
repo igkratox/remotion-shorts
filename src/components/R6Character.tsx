@@ -27,6 +27,7 @@ interface R6CharacterProps {
   animBlend?: number;
   expression: ExpressionId;
   prop?: PropId;
+  chatBubble?: string;
   glowColor?: string;
   glowIntensity?: number;
   children?: React.ReactNode;
@@ -265,6 +266,20 @@ function createFaceTexture(skinColor: string, expression: ExpressionId, extras: 
       ctx.quadraticCurveTo(cx + 10, cy + 64, cx + 64, cy + 28);
       ctx.stroke();
     }
+  } else if (expression === 'xx_eyes') {
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    for (const ex of [cx - 72, cx + 72]) {
+      ctx.beginPath();
+      ctx.moveTo(ex - 26, cy - 52);
+      ctx.lineTo(ex + 26, cy - 4);
+      ctx.moveTo(ex + 26, cy - 52);
+      ctx.lineTo(ex - 26, cy - 4);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy + 56, 26, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
   } else if (expression === 'sleeping') {
     ctx.lineWidth = 14;
     ctx.beginPath();
@@ -817,6 +832,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   animBlend = 1,
   expression,
   prop = 'none',
+  chatBubble,
   glowColor,
   glowIntensity = 0,
   children,
@@ -888,6 +904,46 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     [bottom.style, bottomColor]
   );
   const counterTexture = useMemo(() => createWordCounterTexture(prop), [prop]);
+
+  const bubbleTexture = useMemo(() => {
+    if (!chatBubble) return null;
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 224;
+    const ctx = c.getContext('2d')!;
+    ctx.clearRect(0, 0, c.width, c.height);
+    // Rounded white speech/thought bubble with bold dark outline
+    const rx = 24, ry = 18, rw = 464, rh = 152, rad = 38;
+    ctx.beginPath();
+    ctx.moveTo(rx + rad, ry);
+    ctx.lineTo(rx + rw - rad, ry);
+    ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
+    ctx.lineTo(rx + rw, ry + rh - rad);
+    ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
+    ctx.lineTo(290, ry + rh);
+    ctx.lineTo(256, ry + rh + 40);
+    ctx.lineTo(222, ry + rh);
+    ctx.lineTo(rx + rad, ry + rh);
+    ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
+    ctx.lineTo(rx, ry + rad);
+    ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
+    ctx.closePath();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#0F172A';
+    ctx.stroke();
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = '900 54px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(chatBubble.slice(0, 18), c.width / 2, ry + rh / 2 + 2);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }, [chatBubble]);
   const legProps = {
     bottomStyle: bottom.style,
     bottomColor,
@@ -940,8 +996,64 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     lShoulderX = -0.44 - Math.sin(phase * 2) * 0.16;
     rShoulderZ = -0.12 - (1 - Math.cos(phase * 2)) * 0.05;
     lShoulderZ = 0.12 + (1 - Math.cos(phase * 2)) * 0.05;
-    neckRotY = Math.sin(phase) * 0.06;
-    neckRotX = Math.sin(phase * 2) * 0.03;
+    neckRotY = Math.sin(phase) * 0.10;
+    neckRotX = Math.sin(phase * 2) * 0.08;
+    neckRotZ = Math.cos(phase) * 0.05;
+  } else if (poseAnim === 'eat' || poseAnim === 'eat_spoon') {
+    // Scoop from plate/bowl up to mouth repeatedly + subtle chew nod
+    const cycle = (Math.sin(t * 4.2) + 1) * 0.5; // 0 = plate, 1 = mouth
+    torsoOffsetY = 3.0;
+    torsoRotX = 0.06 * (1 - cycle);
+    rShoulderX = -0.75 - cycle * 1.15;
+    rShoulderZ = -0.15 + cycle * 0.25;
+    lShoulderX = -0.25;
+    lShoulderZ = 0.12;
+    neckRotX = 0.16 * (1 - cycle) + Math.sin(t * 14) * 0.04;
+  } else if (poseAnim === 'sit') {
+    torsoOffsetY = 1.65;
+    rHipX = -1.45;
+    lHipX = -1.45;
+    rHipZ = -0.06;
+    lHipZ = 0.06;
+    rShoulderX = -0.22;
+    lShoulderX = -0.22;
+    rShoulderZ = -0.08;
+    lShoulderZ = 0.08;
+    neckRotY = Math.sin(t * 1.2) * 0.06;
+  } else if (poseAnim === 'sit_talk') {
+    const phase = t * 4.5;
+    torsoOffsetY = 1.65;
+    rHipX = -1.45;
+    lHipX = -1.45;
+    rShoulderX = -0.58 + Math.sin(phase) * 0.24;
+    lShoulderX = -0.45 - Math.sin(phase) * 0.18;
+    rShoulderZ = -0.14;
+    lShoulderZ = 0.14;
+    neckRotY = Math.sin(phase * 0.6) * 0.10;
+    neckRotX = Math.sin(phase * 1.2) * 0.07;
+  } else if (poseAnim === 'nod') {
+    torsoOffsetY = 3.0;
+    neckRotX = 0.22 * Math.sin(t * 7.5);
+    rShoulderZ = -0.06;
+    lShoulderZ = 0.06;
+  } else if (poseAnim === 'head_shake') {
+    torsoOffsetY = 3.0;
+    neckRotY = 0.34 * Math.sin(t * 8.5);
+    rShoulderZ = -0.06;
+    lShoulderZ = 0.06;
+  } else if (poseAnim === 'lie_down') {
+    torsoOffsetY = 0.65;
+    torsoRotX = -Math.PI / 2;
+    rShoulderZ = -0.15;
+    lShoulderZ = 0.15;
+    neckRotX = 0.12;
+  } else if (poseAnim === 'peek') {
+    torsoOffsetY = 2.95;
+    torsoRotX = 0.20;
+    torsoRotZ = 0.12;
+    neckRotY = -0.22 + Math.sin(t * 2.5) * 0.08;
+    rShoulderX = -0.5;
+    lShoulderX = -0.35;
   } else if (anim === 'sleep') {
     const snore = Math.sin(t * 2.5);
     torsoOffsetY = 3.0;
@@ -2183,6 +2295,118 @@ export const R6Character: React.FC<R6CharacterProps> = ({
             </group>
           )}
 
+          {prop === 'sandwich' && (
+            <group position={[0, -1.35, 0.48]} rotation={[0.2, 0, 0]}>
+              <RoundedBox position={[0, 0.14, 0]} args={[0.72, 0.14, 0.62]} radius={0.04} castShadow>
+                <meshStandardMaterial color="#F59E0B" roughness={0.75} />
+              </RoundedBox>
+              <mesh position={[0, 0.04, 0]} castShadow>
+                <boxGeometry args={[0.76, 0.06, 0.64]} />
+                <meshStandardMaterial color="#22C55E" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, -0.03, 0]} castShadow>
+                <boxGeometry args={[0.7, 0.08, 0.6]} />
+                <meshStandardMaterial color="#B45309" roughness={0.8} />
+              </mesh>
+              <RoundedBox position={[0, -0.14, 0]} args={[0.72, 0.14, 0.62]} radius={0.04} castShadow>
+                <meshStandardMaterial color="#F59E0B" roughness={0.75} />
+              </RoundedBox>
+            </group>
+          )}
+
+          {prop === 'phone' && (
+            <group position={[0, -1.32, 0.45]} rotation={[-0.35, 0, 0]}>
+              <RoundedBox args={[0.48, 0.88, 0.08]} radius={0.03} castShadow>
+                <meshStandardMaterial color="#0F172A" roughness={0.3} metalness={0.5} />
+              </RoundedBox>
+              <mesh position={[0, 0, 0.045]}>
+                <planeGeometry args={[0.40, 0.76]} />
+                <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={0.8} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'mic' && (
+            <group position={[0, -1.35, 0.45]} rotation={[Math.PI / 3, 0, 0]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.07, 0.055, 0.85, 12]} />
+                <meshStandardMaterial color="#1E293B" roughness={0.4} metalness={0.6} />
+              </mesh>
+              <mesh position={[0, 0.5, 0]} castShadow>
+                <sphereGeometry args={[0.17, 14, 12]} />
+                <meshStandardMaterial color="#94A3B8" roughness={0.35} metalness={0.75} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'trophy' && (
+            <group position={[0, -1.2, 0.5]}>
+              <mesh position={[0, -0.3, 0]} castShadow>
+                <cylinderGeometry args={[0.25, 0.3, 0.25, 14]} />
+                <meshStandardMaterial color="#78350F" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, 0.15, 0]} castShadow>
+                <cylinderGeometry args={[0.38, 0.14, 0.6, 16]} />
+                <meshStandardMaterial color="#FACC15" metalness={0.85} roughness={0.2} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'coffee_cup' && (
+            <group position={[0, -1.35, 0.45]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.22, 0.18, 0.46, 16]} />
+                <meshStandardMaterial color="#F8FAFC" roughness={0.35} />
+              </mesh>
+              <mesh position={[0, 0.21, 0]}>
+                <cylinderGeometry args={[0.19, 0.19, 0.04, 16]} />
+                <meshStandardMaterial color="#451A03" roughness={0.2} />
+              </mesh>
+            </group>
+          )}
+
+          {(prop === 'spoon' || anim === 'eat_spoon') && (
+            <group position={[0, -1.36, 0.45]} rotation={[Math.PI / 2.6, 0, 0]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.04, 0.03, 0.9, 10]} />
+                <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.2} />
+              </mesh>
+              <mesh position={[0, 0.5, 0.03]} scale={[1.2, 1.4, 0.5]} castShadow>
+                <sphereGeometry args={[0.13, 12, 10]} />
+                <meshStandardMaterial color="#E2E8F0" metalness={0.85} roughness={0.2} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'plate_food' && (
+            <group position={[0, -1.35, 0.55]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.48, 0.36, 0.08, 18]} />
+                <meshStandardMaterial color="#F8FAFC" roughness={0.3} />
+              </mesh>
+              <mesh position={[0, 0.09, 0]} castShadow>
+                <sphereGeometry args={[0.24, 12, 10]} />
+                <meshStandardMaterial color="#F59E0B" roughness={0.8} />
+              </mesh>
+              <mesh position={[0.14, 0.08, 0.08]} castShadow>
+                <sphereGeometry args={[0.12, 10, 8]} />
+                <meshStandardMaterial color="#22C55E" roughness={0.75} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'cash_stack' && (
+            <group position={[0, -1.35, 0.48]} rotation={[0.15, 0.2, 0]}>
+              <RoundedBox args={[0.68, 0.22, 0.38]} radius={0.03} castShadow>
+                <meshStandardMaterial color="#16A34A" roughness={0.7} />
+              </RoundedBox>
+              <mesh>
+                <boxGeometry args={[0.18, 0.23, 0.39]} />
+                <meshStandardMaterial color="#FEF08A" roughness={0.5} />
+              </mesh>
+            </group>
+          )}
+
           {prop === 'pan' && (
             <group position={[0, -1.5, 0.55]} rotation={[Math.PI / 2, 0, 0]}>
               <mesh castShadow>
@@ -2346,6 +2570,52 @@ export const R6Character: React.FC<R6CharacterProps> = ({
               </mesh>
             ))}
         </group>
+
+        {/* Floating 3D Speech / Emoji Thought Bubble */}
+        {bubbleTexture && (
+          <sprite position={[0, 3.6 + Math.sin(t * 4) * 0.08, 0]} scale={[3.4, 1.5, 1]}>
+            <spriteMaterial map={bubbleTexture} transparent depthWrite={false} />
+          </sprite>
+        )}
+
+        {/* Floating Reaction Props: Love Hearts & Sweat Drop */}
+        {prop === 'love_hearts' && (
+          <group position={[0, 2.2, 0]}>
+            {[-0.95, 0, 0.95].map((hx, hi) => (
+              <mesh
+                key={`heart_${hi}`}
+                position={[hx, Math.sin(t * 5 + hi * 1.4) * 0.35 + hi * 0.25, 0.45]}
+                rotation={[0, 0, Math.PI / 4]}
+              >
+                <boxGeometry args={[0.32, 0.32, 0.14]} />
+                <meshStandardMaterial color="#FB7185" emissive="#F43F5E" emissiveIntensity={0.9} />
+              </mesh>
+            ))}
+          </group>
+        )}
+        {prop === 'sweat_drop' && (
+          <mesh position={[0.72, 1.95 - ((t * 0.6) % 0.35), 0.52]} scale={[0.7, 1.2, 0.7]}>
+            <sphereGeometry args={[0.16, 12, 10]} />
+            <meshStandardMaterial color="#7DD3FC" emissive="#38BDF8" emissiveIntensity={0.6} roughness={0.15} />
+          </mesh>
+        )}
+        {prop === 'sleep_zzz' && (
+          <group position={[0.85, 2.3, 0.2]}>
+            {[0, 1, 2].map((zi) => {
+              const phase = (t * 0.9 + zi * 0.33) % 1;
+              return (
+                <mesh
+                  key={`zzz_${zi}`}
+                  position={[zi * 0.32, phase * 1.35, 0]}
+                  scale={[0.2 + zi * 0.08, 0.2 + zi * 0.08, 0.1]}
+                >
+                  <boxGeometry args={[1, 1, 1]} />
+                  <meshStandardMaterial color="#E0F2FE" emissive="#38BDF8" emissiveIntensity={0.8} />
+                </mesh>
+              );
+            })}
+          </group>
+        )}
 
         {/* 5. RIGHT LEG (-0.5 X) with Pants + Shoe + White Sole */}
         <group position={[-0.5, -1.0, 0]} rotation={[rHipX, 0, rHipZ]}>

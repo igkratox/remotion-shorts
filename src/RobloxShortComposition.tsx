@@ -5,6 +5,8 @@ import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import { AnimationMode, CharacterId, CharacterKeyframe, CameraShot, RobloxShortStory } from './types/schema';
 import { R6Character } from './components/R6Character';
+import { AnimalActor, AnimalLook } from './components/AnimalActor';
+import { GlbModel } from './components/GlbModel';
 import { VillainGear } from './characters/VillainGear';
 import { EnvironmentSwitch } from './environments/Environments';
 import { ShortsHUD } from './components/ShortsHUD';
@@ -13,6 +15,16 @@ import { lookForActor } from './characters/look';
 import { LOCATION_INFO } from './environments/locations';
 
 const ANIM_BLEND_FRAMES = 4;
+
+/**
+ * Snappy spring-overshoot curve (from town-story-engine Bounce Style):
+ * snaps fast in the first ~3 frames, overshoots ~12% past target, settles back once.
+ */
+function springSnap(u: number, overshoot = 0.12): number {
+  const c = Math.max(0, Math.min(1, u));
+  if (c >= 1) return 1;
+  return 1 - Math.exp(-6.5 * c) * Math.cos(c * Math.PI * 1.45) * (1 + overshoot * (1 - c));
+}
 
 interface EvaluatedCharacterState extends CharacterKeyframe {
   prevAnim?: AnimationMode;
@@ -35,10 +47,10 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
       const span = Math.max(1, k1.frame - k0.frame);
       const t = (frame - k0.frame) / span;
       const prevAnim = i > 0 ? keyframes[i - 1].anim : undefined;
-      const animBlend =
-        prevAnim && prevAnim !== k0.anim
-          ? Math.min(1, (frame - k0.frame) / ANIM_BLEND_FRAMES)
-          : 1;
+      const rawBlend = Math.min(1, (frame - k0.frame) / ANIM_BLEND_FRAMES);
+      const animBlend = prevAnim && prevAnim !== k0.anim ? springSnap(rawBlend, 0.14) : 1;
+      // Snappy spring-ease on rotation turns; linear on walking/position travel
+      const rotT = k0.anim === 'walk' || k0.anim === 'sprint' ? t : springSnap(Math.min(1, t * 1.6), 0.10);
       return {
         frame,
         position: [
@@ -46,9 +58,9 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
           THREE.MathUtils.lerp(k0.position[1], k1.position[1], t),
           THREE.MathUtils.lerp(k0.position[2], k1.position[2], t),
         ],
-        rotationY: THREE.MathUtils.lerp(k0.rotationY, k1.rotationY, t),
-        rotationX: THREE.MathUtils.lerp(k0.rotationX ?? 0, k1.rotationX ?? 0, t),
-        rotationZ: THREE.MathUtils.lerp(k0.rotationZ ?? 0, k1.rotationZ ?? 0, t),
+        rotationY: THREE.MathUtils.lerp(k0.rotationY, k1.rotationY, rotT),
+        rotationX: THREE.MathUtils.lerp(k0.rotationX ?? 0, k1.rotationX ?? 0, rotT),
+        rotationZ: THREE.MathUtils.lerp(k0.rotationZ ?? 0, k1.rotationZ ?? 0, rotT),
         anim: k0.anim,
         prevAnim,
         animBlend,
@@ -77,9 +89,9 @@ const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, fr
     [0, 1],
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
-  // Subtle ease-in-out blend so camera moves smoothly without feeling sluggish on short cuts
-  const smooth = rawProgress * rawProgress * (3 - 2 * rawProgress);
-  const progress = 0.3 * rawProgress + 0.7 * smooth;
+  // Camera never bounces: opens every shot already moving, eases out, and keeps drifting slowly (town-story-engine style)
+  const easeOut = 1 - Math.pow(1 - rawProgress, 2.2);
+  const progress = 0.25 * rawProgress + 0.75 * easeOut;
 
   const shakeAmp = activeShot.shake ?? 0;
   const shakeX = shakeAmp ? Math.sin(frame * 1.9) * shakeAmp : 0;
@@ -99,6 +111,9 @@ const CameraRig: React.FC<{ shots: CameraShot[]; frame: number }> = ({ shots, fr
     camera.updateProjectionMatrix();
   }
   camera.lookAt(targetX, targetY, targetZ);
+  if (activeShot.roll) {
+    camera.rotateZ(THREE.MathUtils.degToRad(activeShot.roll));
+  }
 
   return null;
 };
@@ -569,6 +584,39 @@ const GoldenSkyCrack3D: React.FC<{
   );
 };
 
+const WorldLabel3D: React.FC<{ text: string; pos: [number, number, number]; color?: string; scale?: number }> = ({
+  text,
+  pos,
+  color = '#FFFFFF',
+  scale = 1,
+}) => {
+  const tex = React.useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 160;
+    const ctx = c.getContext('2d')!;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.font = '900 72px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#0F172A';
+    ctx.strokeText(text.slice(0, 20), c.width / 2, c.height / 2);
+    ctx.fillStyle = color;
+    ctx.fillText(text.slice(0, 20), c.width / 2, c.height / 2);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
+  }, [text, color]);
+
+  return (
+    <sprite position={pos} scale={[4.8 * scale, 1.5 * scale, 1]}>
+      <spriteMaterial map={tex} transparent depthWrite={false} />
+    </sprite>
+  );
+};
+
 export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
   story = CURRENT_STORY,
 }) => {
@@ -598,8 +646,15 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
       <ThreeCanvas
         width={width}
         height={height}
+        shadows="soft"
         dpr={1}
-        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        style={{ filter: 'contrast(1.06) saturate(1.16) brightness(1.03)' }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.08,
+        }}
         camera={{ fov: 46, near: 0.5, far: 450, position: [0, 5, 10] }}
       >
         <color attach="background" args={[skyColor]} />
@@ -616,18 +671,40 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
                 ? 0.55
                 : 0.14
               : currentScene.isNight
-              ? 0.55
-              : 0.85
+              ? 0.42
+              : 0.62
           }
           color={isDragonCave ? '#ff2222' : currentScene.isNight ? '#94A3B8' : '#F8FAFC'}
         />
-        {!isDragonCave && <hemisphereLight args={['#FFFFFF', '#334155', 0.65]} position={[0, 25, 0]} />}
+        {!isDragonCave && (
+          <hemisphereLight
+            args={[currentScene.isNight ? '#475569' : '#BAE6FD', '#334155', currentScene.isNight ? 0.45 : 0.72]}
+            position={[0, 25, 0]}
+          />
+        )}
         {!isDragonCave && (
           <directionalLight
             key={overview ? 'sun-overview' : exterior ? 'sun-exterior' : 'sun-interior'}
             position={overview ? [60, 110, 70] : exterior ? [24, 44, 28] : [12, 22, 14]}
-            intensity={currentScene.isNight ? 1.1 : 2.1}
+            intensity={currentScene.isNight ? 1.15 : 2.35}
             color={currentScene.isNight ? '#CBD5E1' : '#FFFBEB'}
+            castShadow
+            shadow-mapSize={[2048, 2048]}
+            shadow-bias={-0.0004}
+            shadow-normalBias={0.025}
+            shadow-camera-near={1}
+            shadow-camera-far={overview ? 260 : 140}
+            shadow-camera-left={overview ? -85 : -32}
+            shadow-camera-right={overview ? 85 : 32}
+            shadow-camera-top={overview ? 85 : 32}
+            shadow-camera-bottom={overview ? -85 : -32}
+          />
+        )}
+        {!isDragonCave && (
+          <directionalLight
+            position={[-20, 18, -26]}
+            intensity={currentScene.isNight ? 0.55 : 0.65}
+            color={currentScene.isNight ? '#60A5FA' : '#E0F2FE'}
           />
         )}
 
@@ -662,16 +739,43 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
         {currentScene.goldenWave && <GoldenWave3D frame={frame} cfg={currentScene.goldenWave} />}
         {currentScene.groundOriginSymbol && <GroundOriginSymbol3D frame={frame} cfg={currentScene.groundOriginSymbol} />}
         {currentScene.goldenSkyCrack && <GoldenSkyCrack3D frame={frame} cfg={currentScene.goldenSkyCrack} />}
+        {currentScene.worldLabels?.map((lbl, idx) => (
+          <WorldLabel3D key={`wlbl_${idx}`} text={lbl.text} pos={lbl.pos} color={lbl.color} scale={lbl.scale} />
+        ))}
+        {(currentScene.glbModels || currentScene.world?.glbModels) && (
+          <React.Suspense fallback={null}>
+            {[...(currentScene.world?.glbModels ?? []), ...(currentScene.glbModels ?? [])].map((g, idx) => (
+              <GlbModel key={`glb_${idx}_${g.path}`} spec={g} />
+            ))}
+          </React.Suspense>
+        )}
 
-        {/* Active R6 Characters in Scene */}
+        {/* Active R6 Characters & Animals in Scene */}
         {(Object.entries(currentScene.characters) as [CharacterId, CharacterKeyframe[]][]).map(
           ([charId, keyframes]) => {
             if (!keyframes || keyframes.length === 0) return null;
             const state = evaluateCharacterKeyframes(keyframes, frame);
+            const castEntry = story.cast?.[charId];
+            if (castEntry && typeof castEntry === 'object' && 'species' in castEntry) {
+              return (
+                <AnimalActor
+                  key={charId}
+                  look={castEntry as AnimalLook}
+                  position={state.position}
+                  rotationY={state.rotationY}
+                  rotationX={state.rotationX}
+                  rotationZ={state.rotationZ}
+                  anim={state.anim}
+                  expression={state.expression}
+                  prop={state.prop}
+                  chatBubble={state.chatBubble}
+                />
+              );
+            }
             return (
               <R6Character
                 key={charId}
-                look={lookForActor(charId, story.cast)}
+                look={lookForActor(charId, story.cast as Record<string, any>)}
                 position={state.position}
                 rotationY={state.rotationY}
                 rotationX={state.rotationX}
@@ -681,6 +785,7 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
                 animBlend={state.animBlend}
                 expression={state.expression}
                 prop={state.prop}
+                chatBubble={state.chatBubble}
                 glowColor={state.glowColor}
                 glowIntensity={state.glowIntensity}
               >
@@ -690,6 +795,63 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
           }
         )}
       </ThreeCanvas>
+
+      {/* Subtle cinematic vignette for depth */}
+      <AbsoluteFill
+        style={{
+          background:
+            'radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.28) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Scene-level Screen Overlays (CRT scanlines, Frost glass, Vent slats, Emotional tint) */}
+      {currentScene.screenOverlay === 'crt' && (
+        <AbsoluteFill
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 2px, transparent 2px, transparent 6px)',
+            boxShadow: 'inset 0 0 90px rgba(0,0,0,0.55)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      {currentScene.screenOverlay === 'frost' && (
+        <AbsoluteFill
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(224,242,254,0.06) 42%, rgba(186,230,253,0.48) 85%, rgba(240,249,255,0.75) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      {currentScene.screenOverlay === 'vent_bars' && (
+        <AbsoluteFill
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(15,23,42,0.88) 0px, rgba(15,23,42,0.88) 44px, transparent 44px, transparent 150px)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      {currentScene.screenOverlay === 'warm_love' && (
+        <AbsoluteFill
+          style={{
+            background:
+              'radial-gradient(circle at 50% 45%, rgba(251,113,133,0.14) 0%, rgba(244,63,94,0.28) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      {currentScene.screenOverlay === 'horror_vignette' && (
+        <AbsoluteFill
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 35%, rgba(2,6,23,0.78) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       {/* 2D Shorts Captions, Leaderboard & Chat Bubbles */}
       {!(currentScene.darkProjectile && frame >= currentScene.darkProjectile.cutToBlackFrame) &&

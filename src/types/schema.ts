@@ -1,4 +1,5 @@
 import type { CharacterLookInput, PresetName } from '../characters/look';
+import type { AnimalLook } from '../components/AnimalActor';
 
 /**
  * Actor id used as a key in `scene.characters`. Either a preset name
@@ -15,7 +16,8 @@ export type ExpressionId =
   | 'cool'
   | 'laugh'
   | 'deadpan'
-  | 'sad';
+  | 'sad'
+  | 'xx_eyes';
 
 export type AnimationMode =
   | 'idle'
@@ -42,7 +44,15 @@ export type AnimationMode =
   | 'unconscious'
   | 'kneel'
   | 'guard'
-  | 'reach_hand';
+  | 'reach_hand'
+  | 'eat'
+  | 'eat_spoon'
+  | 'sit'
+  | 'sit_talk'
+  | 'nod'
+  | 'head_shake'
+  | 'lie_down'
+  | 'peek';
 
 import type { HouseVariantId, LocationId } from '../environments/locations';
 export type { HouseVariantId, LocationId };
@@ -95,7 +105,19 @@ export type PropId =
   | 'counter_98'
   | 'counter_50'
   | 'counter_12'
-  | 'mouth_tape';
+  | 'mouth_tape'
+  | 'sandwich'
+  | 'phone'
+  | 'mic'
+  | 'trophy'
+  | 'coffee_cup'
+  | 'cash_stack'
+  | 'love_hearts'
+  | 'sweat_drop'
+  | 'spoon'
+  | 'food_bowl'
+  | 'plate_food'
+  | 'sleep_zzz';
 
 export interface CharacterKeyframe {
   frame: number;
@@ -120,6 +142,7 @@ export interface CameraShot {
   toTarget: [number, number, number];
   fov?: number;
   shake?: number;
+  roll?: number;
 }
 
 export interface CaptionCue {
@@ -173,6 +196,14 @@ export interface CustomObjectSpec {
   destroyFrame?: number;
 }
 
+export interface GlbModelSpec {
+  /** Path relative to public/, e.g. 'models/cafe.glb' */
+  path: string;
+  pos: [number, number, number];
+  rot?: [number, number, number];
+  scale?: number | [number, number, number];
+}
+
 export interface CustomWorldSpec {
   exterior?: boolean;
   groundColor?: string;
@@ -184,6 +215,7 @@ export interface CustomWorldSpec {
   fogRange?: [number, number];
   buildings?: CustomBuildingSpec[];
   objects?: CustomObjectSpec[];
+  glbModels?: GlbModelSpec[];
 }
 
 export interface SceneSegment {
@@ -191,6 +223,8 @@ export interface SceneSegment {
   location: LocationId | (string & {});
   /** Custom procedural city/world definition (buildings, roads, objects, destruction). */
   world?: CustomWorldSpec;
+  /** Optional .glb/.gltf 3D models from public/models/ to place in this scene. */
+  glbModels?: GlbModelSpec[];
   /** Which hero house / family home: 'blue' | 'yellow' | 'red' | 'white' | 'green', or custom location variant (e.g. 'gta' | 'live' | 'rotted'). */
   variant?: HouseVariantId | (string & {});
   /** Up to 4 chalkboard lines for the classroom. */
@@ -255,6 +289,15 @@ export interface SceneSegment {
     startFrame: number;
     text?: string;
   };
+  /** 3D floating world labels/counters/signs (e.g. "2024", "ROOM 7", "1,000,000"). */
+  worldLabels?: {
+    text: string;
+    pos: [number, number, number];
+    color?: string;
+    scale?: number;
+  }[];
+  /** Cinematic screen-space overlays learned from reference shorts (CRT scanlines, frost glass, vent slats, emotional tint). */
+  screenOverlay?: 'none' | 'crt' | 'frost' | 'vent_bars' | 'warm_love' | 'horror_vignette';
   startFrame: number;
   endFrame: number;
   cameraShots: CameraShot[];
@@ -269,8 +312,8 @@ export interface RobloxShortStory {
   height: number;
   hideCaptions?: boolean;
   endCardText?: string;
-  /** Character constructor: actor id → preset name or { extends?, hair, top, bottom, ... } overrides. */
-  cast?: Record<string, CharacterLookInput>;
+  /** Character constructor: actor id → preset name, R6 overrides, or AnimalLook ({ species: 'cat' | 'dog' | 'cow' | 'goat' | 'chicken', ... }). */
+  cast?: Record<string, CharacterLookInput | AnimalLook>;
   scenes: SceneSegment[];
   captions: CaptionCue[];
 }

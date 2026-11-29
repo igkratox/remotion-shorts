@@ -67,13 +67,27 @@ export const PicklesCityWorld: React.FC<PicklesCityWorldProps> = ({
       {/* Lighting */}
       <ambientLight intensity={ambientIntensity} color={isSunset ? '#fef3c7' : '#ffffff'} />
       <hemisphereLight args={[isSunset ? '#fb7185' : '#bae6fd', '#334155', 0.75]} />
-      <directionalLight position={[65, 110, 95]} intensity={isNight ? 0.7 : 1.45} color={sunColor} />
+      <directionalLight
+        position={[65, 110, 95]}
+        intensity={isNight ? 0.7 : 1.45}
+        color={sunColor}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
+        shadow-camera-near={5}
+        shadow-camera-far={320}
+        shadow-camera-left={-90}
+        shadow-camera-right={90}
+        shadow-camera-top={90}
+        shadow-camera-bottom={-90}
+      />
       <directionalLight position={[-75, 60, -90]} intensity={0.65} color={isSunset ? '#f472b6' : '#e0f2fe'} />
 
       {/* Baseplate Terrain */}
       <mesh position={[0, -0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[360, 360]} />
-        <meshLambertMaterial map={grassTex} />
+        <meshStandardMaterial map={grassTex} roughness={0.88} metalness={0.02} />
       </mesh>
 
       {/* Connected Road Network & Sidewalks */}

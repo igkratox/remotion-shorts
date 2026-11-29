@@ -84,13 +84,13 @@ const Roads: React.FC = () => {
   return (
     <group>
       {/* asphalt */}
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[EXTENT * 2, ROAD_HALF * 2]} />
-        <meshLambertMaterial map={road} />
+        <meshStandardMaterial map={road} roughness={0.85} metalness={0.05} />
       </mesh>
-      <mesh position={[0, 0.021, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.021, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[ROAD_HALF * 2, EXTENT * 2]} />
-        <meshLambertMaterial map={roadV} />
+        <meshStandardMaterial map={roadV} roughness={0.85} metalness={0.05} />
       </mesh>
       {/* sidewalks: 4 along Main, 4 along Maple, 4 corner squares */}
       {[-1, 1].flatMap((sx) =>

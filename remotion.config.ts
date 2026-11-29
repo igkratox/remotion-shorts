@@ -3,8 +3,15 @@ import { Config } from '@remotion/cli/config';
 
 const isAndroid = process.platform === 'android';
 const prefix = process.env.PREFIX || '/data/user/0/com.agy/files/usr';
+const defaultGl = isAndroid
+  ? process.env.DISPLAY
+    ? 'angle'
+    : 'angle-egl'
+  : process.env.DISPLAY
+  ? 'angle'
+  : 'swiftshader';
 
-Config.setChromiumOpenGlRenderer(process.env.DISPLAY ? 'angle' : 'angle-egl');
+Config.setChromiumOpenGlRenderer((process.env.REMOTION_GL as 'angle' | 'angle-egl' | 'swiftshader') || defaultGl);
 Config.setVideoImageFormat('jpeg');
 Config.setOverwriteOutput(true);
 

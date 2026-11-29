@@ -41,7 +41,7 @@ function canvasTex(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) =
   return tex;
 }
 
-/** Classic Roblox baseplate stud tile. */
+/** Classic Roblox baseplate stud tile with subtle surface grain. */
 export function studTex(base: string, line: string, rx: number, ry = rx) {
   return cached(`stud:${base}:${line}:${rx}:${ry}`, () =>
     canvasTex(
@@ -50,6 +50,18 @@ export function studTex(base: string, line: string, rx: number, ry = rx) {
       (ctx) => {
         ctx.fillStyle = base;
         ctx.fillRect(0, 0, 128, 128);
+        // Subtle deterministic grain so large flat surfaces feel tactile
+        let seed = 37;
+        const rnd = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        for (let y = 0; y < 128; y += 8) {
+          for (let x = 0; x < 128; x += 8) {
+            ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.03)';
+            ctx.fillRect(x, y, 8, 8);
+          }
+        }
         ctx.strokeStyle = line;
         ctx.lineWidth = 3;
         ctx.strokeRect(1.5, 1.5, 125, 125);
@@ -249,13 +261,19 @@ export const Box: React.FC<BoxProps> = ({
   map,
   e,
   ei = 1,
+  rough = 0.72,
+  metal = 0.05,
   opacity,
+  shadow = true,
+  receive = true,
 }) => (
-  <mesh position={p} rotation={r}>
+  <mesh position={p} rotation={r} castShadow={shadow && opacity === undefined} receiveShadow={receive}>
     <boxGeometry args={s} />
-    <meshLambertMaterial
+    <meshStandardMaterial
       color={map ? '#FFFFFF' : c}
       map={map}
+      roughness={rough}
+      metalness={metal}
       emissive={e ?? '#000000'}
       emissiveIntensity={e ? ei : 0}
       transparent={opacity !== undefined}
@@ -277,10 +295,16 @@ export const Cyl: React.FC<{
   rough?: number;
   metal?: number;
   shadow?: boolean;
-}> = ({ p = [0, 0, 0], r, rt, rb, h, c, seg = 12, e, ei = 1 }) => (
-  <mesh position={p} rotation={r}>
+}> = ({ p = [0, 0, 0], r, rt, rb, h, c, seg = 16, e, ei = 1, rough = 0.65, metal = 0.08, shadow = true }) => (
+  <mesh position={p} rotation={r} castShadow={shadow} receiveShadow>
     <cylinderGeometry args={[rt, rb ?? rt, h, seg]} />
-    <meshLambertMaterial color={c} emissive={e ?? '#000000'} emissiveIntensity={e ? ei : 0} />
+    <meshStandardMaterial
+      color={c}
+      roughness={rough}
+      metalness={metal}
+      emissive={e ?? '#000000'}
+      emissiveIntensity={e ? ei : 0}
+    />
   </mesh>
 );
 
@@ -289,12 +313,20 @@ export const Ball: React.FC<{ p?: V3; rad: number; c: string; sc?: V3; rough?: n
   rad,
   c,
   sc,
+  rough = 0.72,
   e,
   ei = 1,
+  shadow = true,
 }) => (
-  <mesh position={p} scale={sc}>
-    <sphereGeometry args={[rad, 12, 10]} />
-    <meshLambertMaterial color={c} emissive={e ?? '#000000'} emissiveIntensity={e ? ei : 0} />
+  <mesh position={p} scale={sc} castShadow={shadow} receiveShadow>
+    <sphereGeometry args={[rad, 16, 12]} />
+    <meshStandardMaterial
+      color={c}
+      roughness={rough}
+      metalness={0.04}
+      emissive={e ?? '#000000'}
+      emissiveIntensity={e ? ei : 0}
+    />
   </mesh>
 );
 
@@ -307,9 +339,16 @@ export const Panel: React.FC<{ p?: V3; r?: V3; w: number; h: number; map: THREE.
   map,
   glow = 0,
 }) => (
-  <mesh position={p} rotation={r}>
+  <mesh position={p} rotation={r} receiveShadow>
     <planeGeometry args={[w, h]} />
-    <meshLambertMaterial map={map} emissive={glow ? '#FFFFFF' : '#000000'} emissiveMap={glow ? map : null} emissiveIntensity={glow} />
+    <meshStandardMaterial
+      map={map}
+      roughness={0.6}
+      metalness={0.04}
+      emissive={glow ? '#FFFFFF' : '#000000'}
+      emissiveMap={glow ? map : null}
+      emissiveIntensity={glow}
+    />
   </mesh>
 );
 
@@ -334,8 +373,8 @@ export const Prism: React.FC<{ p?: V3; width: number; depth: number; height: num
     return g;
   }, [width, depth, height]);
   return (
-    <mesh geometry={geo} position={p}>
-      <meshLambertMaterial color={map ? '#FFFFFF' : c} map={map} />
+    <mesh geometry={geo} position={p} castShadow receiveShadow>
+      <meshStandardMaterial color={map ? '#FFFFFF' : c} map={map} roughness={0.78} metalness={0.04} />
     </mesh>
   );
 };
@@ -360,9 +399,11 @@ export const GableRoof: React.FC<{ p?: V3; width: number; depth: number; height:
           key={s}
           position={[0, height / 2 - (overhang * Math.tan(angle)) / 2 + 0.15, (s * (half - overhang)) / 2 + (s * overhang) / 2]}
           rotation={[s * angle, 0, 0]}
+          castShadow
+          receiveShadow
         >
           <boxGeometry args={[width + overhang * 2, 0.3, len]} />
-          <meshLambertMaterial map={map} />
+          <meshStandardMaterial map={map} roughness={0.82} metalness={0.04} />
         </mesh>
       ))}
       <Box p={[0, height + 0.12, 0]} s={[width + overhang * 2 + 0.05, 0.3, 0.5]} c={new THREE.Color(color).multiplyScalar(0.7).getStyle()} />

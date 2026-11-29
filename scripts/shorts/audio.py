@@ -1,6 +1,6 @@
 """Audio engine: Kokoro narration + captions, background music bed, soft SFX palette.
 
-Output: public/soundtrack.wav (mono, 24 kHz) and public/kokoro-cues.json
+Output: public/soundtrack.wav (stereo, 44.1 kHz) and public/kokoro-cues.json
 (durationInFrames, beatTimings, captions) that the scene builder reads.
 """
 from __future__ import annotations
@@ -14,10 +14,19 @@ import wave
 
 import numpy as np
 
-FPS = 17
-SR = 24000
+FPS = 30
+SR = 44100
 MODEL_PATH = os.path.join("models", "kokoro-v1.0.onnx")
 VOICES_PATH = os.path.join("models", "voices-v1.0.bin")
+
+
+def _resample(arr: np.ndarray, src_sr: int, dst_sr: int) -> np.ndarray:
+    if src_sr == dst_sr or len(arr) == 0:
+        return arr.astype(np.float32)
+    n_out = max(1, int(round(len(arr) * (dst_sr / src_sr))))
+    x_old = np.linspace(0.0, 1.0, len(arr), endpoint=False)
+    x_new = np.linspace(0.0, 1.0, n_out, endpoint=False)
+    return np.interp(x_new, x_old, arr).astype(np.float32)
 
 # Narrator voice measured against references/*.mp4 (median pitch ~200 Hz, ~5.8 syllables/s):
 # af_heart is the closest Kokoro voice in pitch, timbre and pace.
@@ -78,13 +87,27 @@ def synthesize_narration(beats: list[dict]):
             if peak > 0.01:
                 clip = clip * (0.88 / peak)
         else:
-            if kokoro is None:
-                from kokoro_onnx import Kokoro
-                kokoro = Kokoro(MODEL_PATH, VOICES_PATH)
             voice = beat.get("voice", NARRATOR_VOICE)
             speed = beat.get("speed", SHOUT_SPEED if shout else NARRATOR_SPEED)
-            samples, _ = kokoro.create(beat["text"], voice=voice, speed=speed, lang="en-us")
-            clip = trim_silence(samples.astype(np.float32))
+            if isinstance(voice, str) and voice.startswith("edge:"):
+                edge_voice = voice.split(":", 1)[1]
+                rate_pct = int(round((speed - 1.0) * 100))
+                rate_str = f"{rate_pct:+d}%"
+                tmp_mp3 = os.path.join("out", "_edge_tmp.mp3")
+                os.makedirs("out", exist_ok=True)
+                subprocess.run([
+                    "edge-tts", "--voice", edge_voice, f"--rate={rate_str}",
+                    "--text", beat["text"], "--write-media", tmp_mp3,
+                ], check=True)
+                clip = trim_silence(decode_music(tmp_mp3))
+                if os.path.exists(tmp_mp3):
+                    os.remove(tmp_mp3)
+            else:
+                if kokoro is None:
+                    from kokoro_onnx import Kokoro
+                    kokoro = Kokoro(MODEL_PATH, VOICES_PATH)
+                samples, k_sr = kokoro.create(beat["text"], voice=voice, speed=speed, lang="en-us")
+                clip = trim_silence(_resample(samples, int(k_sr or 24000), SR))
         if shout:
             clip = np.clip(clip * 1.28, -0.98, 0.98)
         start = cur / SR
@@ -209,8 +232,8 @@ def _sfx_preset(buf, name: str, t: float, seed: int, **kw):
                     ("am_michael", "Haha! Hahaha!", 1.10, 0.26, 0.26),
                 ]
                 for v_name, txt, spd, delay, gain in layers:
-                    s_arr, _ = kk.create(txt, voice=v_name, speed=spd, lang="en-us")
-                    s_arr = trim_silence(s_arr.astype(np.float32))
+                    s_arr, k_sr = kk.create(txt, voice=v_name, speed=spd, lang="en-us")
+                    s_arr = trim_silence(_resample(s_arr, int(k_sr or 24000), SR))
                     pk = float(np.max(np.abs(s_arr))) if len(s_arr) else 0.0
                     if pk > 0.01:
                         s_arr = s_arr * (gain / pk)
@@ -345,8 +368,8 @@ def _sfx_preset(buf, name: str, t: float, seed: int, **kw):
                     ("am_michael", "Ha! Zero!", 1.14, 0.45, 0.22),
                 ]
                 for v_name, txt, spd, delay, gain in layers:
-                    s_arr, _ = kk.create(txt, voice=v_name, speed=spd, lang="en-us")
-                    s_arr = trim_silence(s_arr.astype(np.float32))
+                    s_arr, k_sr = kk.create(txt, voice=v_name, speed=spd, lang="en-us")
+                    s_arr = trim_silence(_resample(s_arr, int(k_sr or 24000), SR))
                     pk = float(np.max(np.abs(s_arr))) if len(s_arr) else 0.0
                     if pk > 0.01:
                         s_arr = s_arr * (gain / pk)
@@ -456,17 +479,23 @@ def build_soundtrack(beats: list[dict], sfx: list, music: dict | None, tail_sec:
         ref, name = item[0], item[1]
         kw = item[2] if len(item) > 2 else {}
         _sfx_preset(fx, name, resolve_time(ref, timings), seed=i + 7, **kw)
-    bed = music_bed(music, voice, timings) if music else 0.0
-    mixed = voice * 0.95 + fx + bed
-    peak = np.max(np.abs(mixed))
+    bed = music_bed(music, voice, timings) if music else np.zeros(total, dtype=np.float32)
+    center = voice * 0.95 + fx
+    # Gentle stereo width on music bed while keeping narration & SFX centered
+    shift = int(0.012 * SR)
+    bed_r = np.concatenate([np.zeros(shift, dtype=np.float32), bed[:-shift]]) if shift < len(bed) else bed
+    left = center + bed
+    right = center + bed_r
+    stereo = np.stack([left, right], axis=1)
+    peak = float(np.max(np.abs(stereo))) if len(stereo) else 0.0
     if peak > 0.95:
-        mixed *= 0.95 / peak
+        stereo *= 0.95 / peak
     os.makedirs("public", exist_ok=True)
     with wave.open(os.path.join("public", "soundtrack.wav"), "wb") as wf:
-        wf.setnchannels(1)
+        wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(SR)
-        wf.writeframes((mixed * 32767).astype(np.int16).tobytes())
+        wf.writeframes((stereo * 32767).astype(np.int16).tobytes())
     meta = {
         "durationSeconds": round(total / SR, 2),
         "durationInFrames": int(np.ceil(total / SR * FPS)),

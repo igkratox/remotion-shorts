@@ -20,6 +20,17 @@ export const ShortsHUD: React.FC<{ story: RobloxShortStory }> = ({ story }) => {
 
   const scale = interpolate(pop, [0, 1], [0.86, 1.0]);
 
+  const words = currentCaption ? currentCaption.text.trim().split(/\s+/) : [];
+  const captionDuration = currentCaption
+    ? Math.max(1, currentCaption.endFrame - currentCaption.startFrame + 1)
+    : 1;
+  const activeWordIdx = currentCaption
+    ? Math.min(
+        words.length - 1,
+        Math.floor((captionLocalFrame / captionDuration) * words.length)
+      )
+    : -1;
+
   // End card text (e.g. "Part 2 below") shown during the last 2.5 seconds
   const endCardThreshold = story.durationInFrames - Math.round(2.5 * fps);
   const showEndCard = (story.endCardText || story.hideCaptions) && frame >= endCardThreshold;
@@ -47,19 +58,36 @@ export const ShortsHUD: React.FC<{ story: RobloxShortStory }> = ({ story }) => {
         >
           <div
             style={{
-              color: '#FFFFFF',
-              fontSize: 76,
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '0 26px',
+              fontSize: 78,
               fontWeight: 900,
               textAlign: 'center',
               lineHeight: 1.15,
               letterSpacing: '-1.5px',
-              WebkitTextStroke: '15px #000000',
+              WebkitTextStroke: '16px #000000',
               paintOrder: 'stroke fill',
-              textShadow: '0 8px 24px rgba(0, 0, 0, 0.85)',
+              textShadow: '0 8px 24px rgba(0, 0, 0, 0.9)',
               padding: '8px 16px',
             }}
           >
-            {currentCaption.text}
+            {words.map((word, idx) => {
+              const isActive = idx === activeWordIdx;
+              return (
+                <span
+                  key={`${currentCaption.startFrame}_${idx}`}
+                  style={{
+                    color: isActive ? '#FDE047' : '#FFFFFF',
+                    transform: isActive ? 'scale(1.07)' : 'scale(1)',
+                    display: 'inline-block',
+                  }}
+                >
+                  {word}
+                </span>
+              );
+            })}
           </div>
         </div>
       )}

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-FPS = 17
+FPS = 30
 HALF = math.pi / 2          # rotationY: 0 faces the camera (+Z), HALF faces +X (screen right), -HALF faces -X
 OFF = [0, -80, 0]           # parking spot for an actor that is swapped out (other hair, crown, ...)
 MIN_GAP = 4.5               # min distance between two actor centers (an R6 actor is ~4 studs wide with arms)
@@ -58,12 +58,41 @@ def face(src, dst) -> float:
     return math.atan2(dst[0] - src[0], dst[2] - src[2])
 
 
-def shot(a, b, from_pos, to_pos, from_t, to_t, fov=50, shake=None):
+def crowd(a, b, actors=None, z_back=-8.5, x_span=14.0, y=0.0, walkers=2):
+    """Generate background extras (`life`) for exterior/school/cafeteria scenes so backgrounds never look empty.
+    Returns a dict `{actorId: [keyframes]}` ready to unpack into `scene['characters']`: `**crowd(a, b)`.
+    """
+    pool = actors or ["kid_boy", "kid_girl", "mom", "dad", "bully", "teacher"]
+    out = {}
+    for i, aid in enumerate(pool):
+        if i < walkers:
+            direction = 1 if i % 2 == 0 else -1
+            x0 = -direction * x_span
+            x1 = direction * x_span
+            z = z_back - (i * 5.2)
+            ry = HALF if direction > 0 else -HALF
+            out[aid] = [
+                kf(a, [x0, y, z], ry, "walk", "smile"),
+                kf(b, [x1, y, z], ry, "walk", "smile"),
+            ]
+        else:
+            idx = i - walkers
+            x = -x_span * 0.75 + idx * 5.5
+            z = z_back - 3.5 - (idx % 2) * 5.0
+            ry = 0.35 if idx % 2 == 0 else -0.35
+            anim = "talk" if idx % 2 == 0 else "idle"
+            out[aid] = hold(a, b, [x, y, z], ry, anim, "smile")
+    return out
+
+
+def shot(a, b, from_pos, to_pos, from_t, to_t, fov=50, shake=None, roll=None):
     """Camera move from frame a to b (position + look-at target interpolate linearly)."""
     s = {"startFrame": int(a), "endFrame": int(b), "fromPos": list(from_pos), "toPos": list(to_pos),
          "fromTarget": list(from_t), "toTarget": list(to_t), "fov": fov}
     if shake:
         s["shake"] = shake
+    if roll:
+        s["roll"] = roll
     return s
 
 
@@ -108,6 +137,48 @@ def low_angle(a, b, target, dist=14.0, height=1.4, side=2.0, fov=60, shake=None)
     x, y, z = target
     return shot(a, b, [x + side, height, z + dist], [x + side * 0.7, height + 0.3, z + dist - 1.5],
                 [x, y + 4.0, z], [x, y + 4.3, z], fov, shake)
+
+
+def worms_eye(a, b, target, dist=10.5, height=0.75, side=1.5, fov=64, shake=None):
+    """Extreme worm's-eye low-angle from ground level looking steeply up at giant/powerful subject."""
+    x, y, z = target
+    return shot(a, b, [x + side, height, z + dist], [x + side * 0.6, height + 0.15, z + dist - 1.2],
+                [x, y + 4.8, z], [x, y + 5.2, z], fov, shake)
+
+
+def dutch_close(a, b, actor_pos, scale=1.0, dist=7.5, side=0.6, tilt_deg=8.0, fov=38, shake=None):
+    """Tight reaction/shock close-up with Dutch tilt (camera roll) and narrow cinematic FOV."""
+    x, y, z = actor_pos
+    h = y + 4.1 * scale
+    return shot(a, b, [x + side, h + 0.2, z + dist], [x + side * 0.5, h + 0.15, z + dist - 0.8],
+                [x, h, z], [x, h, z], fov, shake, roll=tilt_deg)
+
+
+def floor_pov(a, b, target_pos, dist=9.0, height=0.95, side=1.2, fov=54, shake=None):
+    """Floor-level / under-the-bed / tight-space camera looking across at ground height."""
+    x, y, z = target_pos
+    return shot(a, b, [x + side, height, z + dist], [x + side * 0.7, height, z + dist - 0.8],
+                [x, y + 1.5, z], [x, y + 1.5, z], fov, shake)
+
+
+def top_down(a, b, center, height=16.5, dist=3.0, fov=52, shake=None):
+    """Overhead / high-angle shot looking down at lying character or room layout."""
+    x, y, z = center
+    return shot(a, b, [x, y + height, z + dist], [x, y + height - 1.0, z + dist - 0.5],
+                [x, y + 1.2, z], [x, y + 1.2, z], fov, shake)
+
+
+def doorway_peek(a, b, viewer_pos, target_pos, side=1.6, height=3.8, back=4.2, fov=44, shake=None):
+    """Peeking / tight-gap framing from behind an edge/doorframe toward target."""
+    vx, vy, vz = viewer_pos
+    tx, ty, tz = target_pos
+    dx, dz = tx - vx, tz - vz
+    length = max(0.01, math.hypot(dx, dz))
+    ux, uz = dx / length, dz / length
+    rx, rz = -uz, ux
+    cam0 = [vx - ux * back + rx * side, vy + height, vz - uz * back + rz * side]
+    cam1 = [cam0[0] + ux * 0.6, cam0[1], cam0[2] + uz * 0.6]
+    return shot(a, b, cam0, cam1, [tx, ty + 3.5, tz], [tx, ty + 3.5, tz], fov, shake)
 
 
 def over_shoulder(a, b, viewer_pos, target_pos, side=2.4, height=4.4, back=5.0, fov=54, shake=None):

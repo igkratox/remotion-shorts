@@ -90,7 +90,14 @@ def main():
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--frames", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--gl", default="")
     args = ap.parse_args()
+
+    gl_backend = args.gl or os.environ.get("REMOTION_GL") or (
+        ("angle" if os.environ.get("DISPLAY") else "angle-egl")
+        if sys.platform.startswith("linux") and os.path.exists("/data/data/com.termux")
+        else ("angle" if os.environ.get("DISPLAY") else "swiftshader")
+    )
 
     mod = load_story(args.story)
     slug = os.path.splitext(os.path.basename(args.story))[0]
@@ -138,7 +145,7 @@ def main():
         paths = []
         for fr in frames:
             p = os.path.join(out_dir, f"f{fr:05d}.png")
-            run(REMOTION + ["still", BUNDLE, "RobloxShort", p, f"--frame={fr}", f"--gl={'angle' if os.environ.get('DISPLAY') else 'angle-egl'}", "--scale=0.5"],
+            run(REMOTION + ["still", BUNDLE, "RobloxShort", p, f"--frame={fr}", f"--gl={gl_backend}", "--scale=0.5"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             paths.append(p)
         for s in contact_sheets(paths, out_dir):
@@ -205,7 +212,7 @@ def main():
                 render_cmd = REMOTION + [
                     "render", BUNDLE, "RobloxShort", c_mp4,
                     f"--frames={c_start}-{c_end - 1}",
-                    f"--gl={'angle' if os.environ.get('DISPLAY') else 'angle-egl'}", "--concurrency=1", "--scale=0.5", "--muted", "--timeout=120000", "--log=verbose"
+                    f"--gl={gl_backend}", "--concurrency=1", "--scale=1", "--muted", "--timeout=120000", "--log=verbose"
                 ]
                 print("$", " ".join(render_cmd), flush=True)
                 proc = subprocess.Popen(render_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -254,16 +261,17 @@ def main():
                 if os.path.exists(c_list):
                     os.remove(c_list)
 
-            # Convert scene clip to 1080x1920 @ 30fps with its audio slice into out/scenes/scene_XX.mp4
+            # Convert scene clip to strict CFR 1080x1920 @ 30fps with its audio slice into out/scenes/scene_XX.mp4
             t_start = s_start / FPS
             t_dur = s_len / FPS
             run([
                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                 "-i", sc_raw,
                 "-ss", f"{t_start:.4f}", "-t", f"{t_dur:.4f}", "-i", os.path.join("public", "soundtrack.wav"),
-                "-vf", "framerate=fps=30:interp_start=64:interp_end=192:scene=100,scale=1080:1920:flags=lanczos",
-                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-shortest", sc_mp4,
+                "-vf", "scale=1080:1920:flags=lanczos", "-r", "30", "-fps_mode", "cfr",
+                "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", sc_mp4,
             ])
             if os.path.exists(sc_raw):
                 os.remove(sc_raw)
@@ -287,7 +295,8 @@ def main():
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-i", joined_muted,
             "-i", os.path.join("public", "soundtrack.wav"),
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out,
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+            "-movflags", "+faststart", "-shortest", out,
         ])
         if os.path.exists(joined_muted):
             os.remove(joined_muted)
