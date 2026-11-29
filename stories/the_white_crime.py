@@ -1,6 +1,9 @@
 """THE WHITE CRIME | PICKLES — Full Roblox 3D Comedy Episode in Blackville."""
 import math
-from shorts.scene import HALF, OFF, cover, face, hold, kf, obj, shot, split_shots, world
+from shorts.scene import (
+    HALF, OFF, cover, dutch_close, doorway_peek, face, floor_pov,
+    hold, kf, low_angle, obj, over_shoulder, shot, split_shots, worms_eye, world,
+)
 
 TITLE = "THE WHITE CRIME | PICKLES"
 OUTPUT_PATH = "out/the_white_crime.mp4"
@@ -89,8 +92,8 @@ SFX = [
     ("b31", "impact"),
 ]
 
-# Blackville Skin Constant
-BLACK_SKIN = "#141418"
+# Blackville Skin Constant (natural rich dark-brown so eyes, mouth & expressions stay clearly visible)
+BLACK_SKIN = "#6B4226"
 
 CAST = {
     # Pickles: EXACT original face, hair, freckles, proportions — ONLY outfit changed to completely WHITE
@@ -262,17 +265,19 @@ def scenes(T):
         split_shots(0, b02, [
             lambda a, b: shot(a, b, [0, 72, 132], [0, 52, 96], [0, 8, -18], [0, 6, -12], 52),
         ])
-        + cover(b02, b03, [
-            lambda a, b: shot(a, b, [0, 10, 48], [2, 9, 44], [0, 4, 24], [0, 4, 24], 56),
-        ], target_sec=2.0)
-        + cover(b03, b04, [
-            lambda a, b: shot(a, b, [-4, 8, 44], [2, 7.5, 41], [0, 3.5, 24], [0, 3.5, 24], 56),
-        ], target_sec=2.3)
+        + split_shots(b02, b03, [
+            lambda a, b: worms_eye(a, b, [0, 0, 22], dist=11.0, side=2.0),
+            lambda a, b: over_shoulder(a, b, [-10.5, 0.24, 28], [0, 0, 22], side=5.8, back=7.0),
+        ])
+        + split_shots(b03, b04, [
+            lambda a, b: low_angle(a, b, [4.0, 0, 24], dist=13.0, side=-2.0),
+            lambda a, b: doorway_peek(a, b, [-4.0, 0, 32], [6.5, 0, 24], side=5.0, back=7.0),
+        ])
         + split_shots(b04, b05, [
-            lambda a, b: shot(a, b, [6, 7.5, 42], [4, 7.0, 40], [0, 3.5, 24], [0, 3.5, 24], 55),
+            lambda a, b: low_angle(a, b, [-6.5, 0, 24], dist=13.5, side=-2.0),
         ])
         + split_shots(b05, S2, [
-            lambda a, b: shot(a, b, [0, 9.5, 46], [-3, 9.0, 43], [0, 3.8, 24], [0, 3.8, 24], 58),
+            lambda a, b: dutch_close(a, b, [-10.5, 0.24, 28], dist=10.5, side=-6.5, tilt_deg=-7.0),
         ])
     )
 
@@ -289,27 +294,32 @@ def scenes(T):
         ]
     )
 
+    s1_labels = [
+        {"text": "NO WHITE!", "pos": [0.0, 7.2, 22.0], "color": "#EF4444", "scale": 1.3},
+        {"text": "BANNED", "pos": [6.5, 4.6, 24.0], "color": "#FDE047", "scale": 0.9},
+    ]
+
     s1_chars = {
         "mayor_black": [
             kf(0, [0, 0, 22], 0, "idle", "angry"),
-            kf(b02, [0, 0, 22], 0, "talk", "angry"),
+            kf(b02, [0, 0, 22], 0, "talk", "angry", bubble="NO WHITE!"),
             kf(b03, [0, 0, 22], face([0, 0, 22], [6.5, 0, 24]), "point", "angry"),
-            kf(b04, [0, 0, 22], face([0, 0, 22], [-6.5, 0, 24]), "point", "angry"),
+            kf(b04, [0, 0, 22], face([0, 0, 22], [-6.5, 0, 24]), "head_shake", "angry"),
             kf(S2 - 1, [0, 0, 22], 0, "idle", "angry"),
         ],
         "mom": [
             kf(0, [-10.5, 0.24, 28], face([-10.5, 0.24, 28], [0, 0, 22]), "idle", "sad"),
-            kf(b05, [-10.5, 0.24, 28], 0, "idle", "panic"),
+            kf(b05, [-10.5, 0.24, 28], 0, "peek", "panic", prop="sweat_drop", bubble="Shh!"),
             kf(S2 - 1, [-10.5, 0.24, 28], 0, "idle", "panic"),
         ],
         "kid": [
             kf(0, [-10.5, 0.24, 33], face([-10.5, 0.24, 33], [0, 0, 22]), "idle", "sad"),
-            kf(b05, [-10.5, 0.24, 33], 0, "idle", "panic"),
+            kf(b05, [-10.5, 0.24, 33], 0, "nod", "panic"),
             kf(S2 - 1, [-10.5, 0.24, 33], 0, "idle", "panic"),
         ],
         "cit1": [
             kf(0, [10.5, 0.24, 28], face([10.5, 0.24, 28], [0, 0, 22]), "talk", "deadpan"),
-            kf(b05, [10.5, 0.24, 28], 0, "idle", "panic"),
+            kf(b05, [10.5, 0.24, 28], 0, "idle", "panic", prop="sweat_drop"),
             kf(S2 - 1, [10.5, 0.24, 28], 0, "idle", "panic"),
         ],
         "cit2": [
@@ -321,21 +331,18 @@ def scenes(T):
 
     # ------------------------------------------------------------------
     # SCENE 2: Pickles Enters Blackville (S2 -> S3)
-    # Wide establishing shot -> citizens stare -> kid & mom -> police surround
     # ------------------------------------------------------------------
     b07, b08, b09 = T.B["b07"], T.B["b08"], T.B["b09"]
     s2_cams = (
         split_shots(S2, b07, [
             lambda a, b: shot(a, b, [10, 14.5, 58], [8, 13.5, 52], [0, 5.2, 34], [0, 5.2, 26], 60),
         ])
-        + split_shots(b07, b08, [
-            lambda a, b: shot(a, b, [-6, 9.5, 50], [4, 9.0, 48], [0, 3.6, 28], [0, 3.6, 28], 58),
+        + split_shots(b07, b09, [
+            lambda a, b: doorway_peek(a, b, [-9.5, 0.24, 27], [0, 0, 28], side=6.0, back=7.5),
+            lambda a, b: dutch_close(a, b, [-9.5, 0.24, 32], dist=9.5, side=-1.5, tilt_deg=7.5),
         ])
-        + cover(b08, b09, [
-            lambda a, b: shot(a, b, [-14, 7.5, 48], [-10, 7.0, 46], [-4, 3.2, 28], [-2, 3.2, 28], 56),
-        ], target_sec=2.0)
         + split_shots(b09, S3, [
-            lambda a, b: shot(a, b, [0, 10.5, 50], [0, 9.5, 47], [0, 3.6, 28], [0, 3.6, 28], 58),
+            lambda a, b: worms_eye(a, b, [0, 0, 28], dist=14.0, side=3.0),
         ])
     )
 
@@ -343,25 +350,25 @@ def scenes(T):
         "pickles": [
             kf(S2, [0, 0, 44], math.pi, "walk", "smile"),
             kf(b07, [0, 0, 28], math.pi, "idle", "smile"),
-            kf(b08, [0, 0, 28], face([0, 0, 28], [-9.5, 0.24, 32]), "idle", "shocked"),
-            kf(b09, [0, 0, 28], 0, "idle", "panic"),
+            kf(b08, [0, 0, 28], face([0, 0, 28], [-9.5, 0.24, 32]), "idle", "shocked", prop="sweat_drop"),
+            kf(b09, [0, 0, 28], 0, "idle", "panic", prop="sweat_drop"),
             kf(S3 - 1, [0, 0, 28], 0, "idle", "panic"),
         ],
         "mom": [
             kf(S2, [-9.5, 0.24, 27], 0, "walk", "deadpan"),
-            kf(b07, [-9.5, 0.24, 27], face([-9.5, 0.24, 27], [0, 0, 28]), "idle", "shocked"),
+            kf(b07, [-9.5, 0.24, 27], face([-9.5, 0.24, 27], [0, 0, 28]), "peek", "shocked"),
             kf(S3 - 1, [-9.5, 0.24, 27], face([-9.5, 0.24, 27], [0, 0, 28]), "idle", "shocked"),
         ],
         "kid": [
             kf(S2, [-9.5, 0.24, 32], math.pi, "walk", "smile"),
             kf(b07, [-9.5, 0.24, 32], face([-9.5, 0.24, 32], [0, 0, 28]), "idle", "shocked"),
-            kf(b08, [-9.5, 0.24, 32], face([-9.5, 0.24, 32], [0, 0, 28]), "point", "panic"),
+            kf(b08, [-9.5, 0.24, 32], face([-9.5, 0.24, 32], [0, 0, 28]), "point", "panic", bubble="MILK MAN?!"),
             kf(S3 - 1, [-9.5, 0.24, 32], face([-9.5, 0.24, 32], [0, 0, 28]), "point", "shocked"),
         ],
         "cit1": [
             kf(S2, [9.5, 0.24, 26], 0, "walk", "deadpan"),
-            kf(b07, [9.5, 0.24, 26], face([9.5, 0.24, 26], [0, 0, 28]), "point", "shocked"),
-            kf(S3 - 1, [9.5, 0.24, 26], face([9.5, 0.24, 26], [0, 0, 28]), "idle", "shocked"),
+            kf(b07, [9.5, 0.24, 26], face([9.5, 0.24, 26], [0, 0, 28]), "point", "shocked", prop="phone"),
+            kf(S3 - 1, [9.5, 0.24, 26], face([9.5, 0.24, 26], [0, 0, 28]), "idle", "shocked", prop="phone"),
         ],
         "cit2": [
             kf(S2, [9.5, 0.24, 32], math.pi, "talk", "deadpan"),
@@ -390,11 +397,11 @@ def scenes(T):
     # ------------------------------------------------------------------
     b11, b12 = T.B["b11"], T.B["b12"]
     s3_cams = (
-        cover(S3, b11, [
-            lambda a, b: shot(a, b, [0, 8.0, 46], [2, 7.5, 44], [0, 3.5, 27], [0, 3.5, 27], 56, shake=0.06),
-        ], target_sec=2.0)
+        split_shots(S3, b11, [
+            lambda a, b: dutch_close(a, b, [0, 0, 28], dist=11.0, side=2.0, tilt_deg=8.0, shake=0.07),
+        ])
         + split_shots(b11, b12, [
-            lambda a, b: shot(a, b, [-5, 7.5, 45], [-3, 7.5, 44], [0, 3.5, 27], [0, 3.5, 27], 55),
+            lambda a, b: low_angle(a, b, [0, 0, 28], dist=14.0, side=-1.5),
         ])
         + split_shots(b12, S4, [
             lambda a, b: shot(a, b, [-14, 13.0, 36], [-14, 12.5, 24], [0, 5.2, 24], [0, 5.2, 14], 58),
@@ -403,14 +410,14 @@ def scenes(T):
 
     s3_chars = {
         "pickles": [
-            kf(S3, [0, 0, 28], 0, "wave", "panic"),
-            kf(b11, [0, 0, 28], 0, "talk", "deadpan"),
+            kf(S3, [0, 0, 28], 0, "wave", "panic", prop="sweat_drop"),
+            kf(b11, [0, 0, 28], 0, "talk", "deadpan", prop="sandwich", bubble="Just a sandwich!"),
             kf(b12, [0, 0, 28], math.pi, "walk", "sad"),
             kf(S4 - 1, [0, 0, 14], math.pi, "walk", "sad"),
         ],
         "cop1": [
-            kf(S3, [-5.0, 0, 25], face([-5.0, 0, 25], [0, 0, 28]), "point", "angry"),
-            kf(b11, [-5.0, 0, 25], face([-5.0, 0, 25], [0, 0, 28]), "idle", "angry"),
+            kf(S3, [-5.0, 0, 25], face([-5.0, 0, 25], [0, 0, 28]), "point", "angry", bubble="FREEZE!"),
+            kf(b11, [-5.0, 0, 25], face([-5.0, 0, 25], [0, 0, 28]), "head_shake", "angry"),
             kf(b12, [-5.0, 0, 25], math.pi, "walk", "angry"),
             kf(S4 - 1, [-5.0, 0, 14], math.pi, "walk", "angry"),
         ],
@@ -430,28 +437,29 @@ def scenes(T):
 
     # ------------------------------------------------------------------
     # SCENE 4: Mayor Black & Pickles Confrontation (S4 -> S5)
-    # Inside Mayor's Office lobby (y=1.0, z=-66). BOTH ALWAYS IN SAME FRAME!
     # ------------------------------------------------------------------
     b14, b15, b16, b17, b18 = T.B["b14"], T.B["b15"], T.B["b16"], T.B["b17"], T.B["b18"]
     P_OFF = [-3.0, 1.0, -65.5]
     M_OFF = [3.0, 1.0, -66.5]
     s4_cams = (
         split_shots(S4, b14, [
-            lambda a, b: shot(a, b, [0, 5.2, -49], [1.5, 5.0, -50], [0, 4.0, -66], [0, 4.0, -66], 54),
+            lambda a, b: doorway_peek(a, b, [-3.0, 1.0, -60.0], [0, 1.0, -66.0], side=3.8, back=7.0),
         ])
         + cover(b14, b15, [
-            lambda a, b: shot(a, b, [2.0, 5.0, -50], [0.5, 4.9, -51], [0, 4.0, -66], [0, 4.0, -66], 54),
+            lambda a, b: over_shoulder(a, b, P_OFF, M_OFF, side=8.6, back=7.8),
         ], target_sec=2.0)
         + cover(b15, b16, [
-            lambda a, b: shot(a, b, [-2.0, 5.0, -50], [-0.5, 4.9, -51], [0, 4.0, -66], [0, 4.0, -66], 54),
+            lambda a, b: over_shoulder(a, b, M_OFF, P_OFF, side=-8.6, back=7.8),
         ], target_sec=2.0)
         + split_shots(b16, b17, [
-            lambda a, b: shot(a, b, [0, 5.0, -49], [0, 5.2, -50], [0, 4.0, -66], [0, 4.0, -66], 55, shake=0.08),
+            lambda a, b: dutch_close(a, b, M_OFF, dist=9.0, side=1.5, tilt_deg=-8.5, shake=0.08),
         ])
         + cover(b17, b18, [
-            lambda a, b: shot(a, b, [-2.5, 5.2, -50], [1.5, 5.0, -50], [0, 4.0, -66], [0, 4.0, -66], 54),
+            lambda a, b: over_shoulder(a, b, M_OFF, P_OFF, side=-8.6, back=7.8),
+            lambda a, b: over_shoulder(a, b, P_OFF, M_OFF, side=8.6, back=7.8),
         ], target_sec=2.4)
         + cover(b18, S5, [
+            lambda a, b: worms_eye(a, b, M_OFF, dist=12.0, side=-2.5),
             lambda a, b: shot(a, b, [0, 5.6, -48], [-1.5, 5.2, -49], [0, 4.0, -66], [0, 4.0, -66], 56),
         ], target_sec=2.5)
     )
@@ -466,21 +474,25 @@ def scenes(T):
         ]
     )
 
+    s4_labels = [
+        {"text": "100 YEARS!", "pos": [-3.0, 6.2, -65.5], "color": "#EF4444", "scale": 1.15},
+    ]
+
     s4_chars = {
         "pickles": [
             kf(S4, P_OFF, face(P_OFF, M_OFF), "idle", "deadpan"),
-            kf(b15, P_OFF, face(P_OFF, M_OFF), "talk", "cool"),
+            kf(b15, P_OFF, face(P_OFF, M_OFF), "talk", "cool", bubble="Expired chocolate!"),
             kf(b16, P_OFF, face(P_OFF, M_OFF), "idle", "cool"),
-            kf(b17, P_OFF, face(P_OFF, M_OFF), "talk", "cool"),
-            kf(b18, P_OFF, face(P_OFF, M_OFF), "idle", "shocked"),
+            kf(b17, P_OFF, face(P_OFF, M_OFF), "sit_talk", "cool"),
+            kf(b18, P_OFF, face(P_OFF, M_OFF), "idle", "shocked", prop="sweat_drop"),
             kf(S5 - 1, P_OFF, face(P_OFF, M_OFF), "idle", "shocked"),
         ],
         "mayor_black": [
-            kf(S4, M_OFF, face(M_OFF, P_OFF), "talk", "laugh"),
-            kf(b14, M_OFF, face(M_OFF, P_OFF), "point", "laugh"),
-            kf(b15, M_OFF, face(M_OFF, P_OFF), "idle", "shocked"),
-            kf(b16, M_OFF, face(M_OFF, P_OFF), "point", "angry"),
-            kf(b17, M_OFF, face(M_OFF, P_OFF), "idle", "angry"),
+            kf(S4, M_OFF, face(M_OFF, P_OFF), "sit_talk", "laugh", prop="coffee_cup"),
+            kf(b14, M_OFF, face(M_OFF, P_OFF), "point", "laugh", bubble="Toothpaste!"),
+            kf(b15, M_OFF, face(M_OFF, P_OFF), "idle", "shocked", prop="sweat_drop"),
+            kf(b16, M_OFF, face(M_OFF, P_OFF), "point", "angry", bubble="HOW DARE YOU!"),
+            kf(b17, M_OFF, face(M_OFF, P_OFF), "head_shake", "angry"),
             kf(b18, M_OFF, face(M_OFF, P_OFF), "point_down", "angry"),
             kf(S5 - 1, M_OFF, face(M_OFF, P_OFF), "point", "angry"),
         ],
@@ -491,11 +503,12 @@ def scenes(T):
     # ------------------------------------------------------------------
     b20 = T.B["b20"]
     s5_cams = (
-        cover(S5, b20, [
-            lambda a, b: shot(a, b, [0, 10.5, 48], [-3, 9.5, 45], [0, 4.2, 24], [0, 4.2, 24], 58, shake=0.05),
-        ], target_sec=2.3)
+        split_shots(S5, b20, [
+            lambda a, b: worms_eye(a, b, [0, 0, 24], dist=13.5, side=-2.5, shake=0.05),
+            lambda a, b: dutch_close(a, b, [5.5, 0, 22], dist=10.5, side=1.5, tilt_deg=8.0),
+        ])
         + cover(b20, S6, [
-            lambda a, b: shot(a, b, [4, 10.0, 47], [0, 9.5, 45], [0, 4.2, 24], [0, 4.2, 24], 58),
+            lambda a, b: over_shoulder(a, b, [5.5, 0, 22], [0, 0, 24], side=8.2, back=7.8),
         ], target_sec=2.3)
     )
 
@@ -507,15 +520,19 @@ def scenes(T):
         ]
     )
 
+    s5_labels = [
+        {"text": "WHITE FLAG!", "pos": [-1.6, 10.2, 24.0], "color": "#FFFFFF", "scale": 1.2},
+    ]
+
     s5_chars = {
         "pickles": [
             kf(S5, [0, 0, 24], 0, "wave", "cool"),
-            kf(b20, [0, 0, 24], 0, "point", "cool"),
+            kf(b20, [0, 0, 24], 0, "point", "cool", bubble="SCARED OF CLOTH?"),
             kf(S6 - 1, [0, 0, 24], 0, "wave", "cool"),
         ],
         "mayor_black": [
-            kf(S5, [5.5, 0, 22], face([5.5, 0, 22], [0, 0, 24]), "wave", "panic"),
-            kf(S6 - 1, [7.5, 0, 20], face([7.5, 0, 20], [0, 0, 24]), "idle", "panic"),
+            kf(S5, [5.5, 0, 22], face([5.5, 0, 22], [0, 0, 24]), "wave", "panic", prop="sweat_drop", bubble="NOOO!"),
+            kf(S6 - 1, [7.5, 0, 20], face([7.5, 0, 20], [0, 0, 24]), "idle", "panic", prop="sweat_drop"),
         ],
         "cop1": [
             kf(S5, [-6.0, 0, 22], face([-6.0, 0, 22], [0, 0, 24]), "point", "panic"),
@@ -538,30 +555,46 @@ def scenes(T):
     swap3 = b23 + 4
     s6_cams = (
         split_shots(S6, b22, [
-            lambda a, b: shot(a, b, [0, 10.5, 48], [2, 10.0, 46], [0, 3.8, 26], [0, 3.8, 26], 60),
+            lambda a, b: over_shoulder(a, b, [-9.5, 0.24, 27], [9.5, 0.24, 27], side=4.2, back=7.2),
         ])
         + split_shots(b22, b23, [
-            lambda a, b: shot(a, b, [-5, 9.5, 46], [0, 9.0, 44], [0, 3.8, 26], [0, 3.8, 26], 60),
+            lambda a, b: low_angle(a, b, [0, 0, 26], dist=18.0, side=-4.0),
         ])
         + split_shots(b23, S7, [
             lambda a, b: shot(a, b, [4, 10.0, 47], [0, 9.5, 45], [0, 3.8, 26], [0, 3.8, 26], 60),
         ])
     )
 
+    s6_props = world(
+        objects=[
+            # Water buckets & blue splash droplets as citizens wash off the black paint
+            obj("cylinder", [-7.8, 0.6, 27.0], "#2563EB", [0.9, 1.0, 0.9], appear_frame=b22),
+            obj("sphere", [-9.5, 5.2, 27.0], "#38BDF8", [0.85, 0.85, 0.85], appear_frame=swap1 - 2, destroy_frame=swap1 + 8),
+            obj("cylinder", [7.8, 0.6, 27.0], "#2563EB", [0.9, 1.0, 0.9], appear_frame=b22),
+            obj("sphere", [9.5, 5.2, 27.0], "#38BDF8", [0.85, 0.85, 0.85], appear_frame=swap2 - 2, destroy_frame=swap2 + 8),
+            obj("cylinder", [0.0, 0.6, 18.0], "#2563EB", [0.9, 1.0, 0.9], appear_frame=b22),
+            obj("sphere", [-5.0, 5.0, 18.0], "#38BDF8", [0.85, 0.85, 0.85], appear_frame=swap3 - 2, destroy_frame=swap3 + 8),
+        ]
+    )
+
+    s6_labels = [
+        {"text": "WASHING OFF!", "pos": [0.0, 7.0, 24.0], "color": "#38BDF8", "scale": 1.15},
+    ]
+
     s6_chars = {
-        "pickles": hold(S6, S7 - 1, [0, 0, 24], 0, "celebrate", "smile"),
-        # Black-skinned citizens swap out gradually to natural skin + colorful clothes
-        "mom": [kf(S6, [-9.5, 0.24, 27], 0, "talk", "smile"), kf(swap1, [-9.5, 0.24, 27], 0, "wave", "smile"), kf(swap1 + 1, OFF, 0, "idle", "smile")],
-        "mom_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap1, OFF, 0, "idle", "smile"), kf(swap1 + 1, [-9.5, 0.24, 27], 0, "celebrate", "laugh"), kf(S7 - 1, [-9.5, 0.24, 27], 0, "celebrate", "smile")],
-        "kid": [kf(S6, [-9.5, 0.24, 32], 0, "idle", "smile"), kf(swap1, [-9.5, 0.24, 32], 0, "wave", "smile"), kf(swap1 + 1, OFF, 0, "idle", "smile")],
+        "pickles": hold(S6, S7 - 1, [0, 0, 24], 0, "celebrate", "smile", prop="love_hearts"),
+        # Citizens wipe with cloth & splash water bucket to reveal natural skin + colorful clothes
+        "mom": [kf(S6, [-9.5, 0.24, 27], 0, "wipe_nose", "smile", prop="tissue_wipe"), kf(swap1, [-9.5, 0.24, 27], 0, "wave", "smile"), kf(swap1 + 1, OFF, 0, "idle", "smile")],
+        "mom_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap1, OFF, 0, "idle", "smile"), kf(swap1 + 1, [-9.5, 0.24, 27], 0, "celebrate", "laugh", prop="love_hearts"), kf(S7 - 1, [-9.5, 0.24, 27], 0, "celebrate", "smile")],
+        "kid": [kf(S6, [-9.5, 0.24, 32], 0, "wipe_nose", "smile", prop="tissue_wipe"), kf(swap1, [-9.5, 0.24, 32], 0, "wave", "smile"), kf(swap1 + 1, OFF, 0, "idle", "smile")],
         "kid_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap1, OFF, 0, "idle", "smile"), kf(swap1 + 1, [-9.5, 0.24, 32], 0, "jump", "laugh"), kf(S7 - 1, [-9.5, 0.24, 32], 0, "celebrate", "smile")],
-        "cit1": [kf(S6, [9.5, 0.24, 27], 0, "talk", "smile"), kf(swap2, [9.5, 0.24, 27], 0, "wave", "smile"), kf(swap2 + 1, OFF, 0, "idle", "smile")],
-        "cit1_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap2, OFF, 0, "idle", "smile"), kf(swap2 + 1, [9.5, 0.24, 27], 0, "celebrate", "laugh"), kf(S7 - 1, [9.5, 0.24, 27], 0, "celebrate", "smile")],
-        "cit2": [kf(S6, [9.5, 0.24, 32], 0, "talk", "smile"), kf(swap2, [9.5, 0.24, 32], 0, "wave", "smile"), kf(swap2 + 1, OFF, 0, "idle", "smile")],
+        "cit1": [kf(S6, [9.5, 0.24, 27], 0, "wipe_nose", "smile", prop="tissue_wipe"), kf(swap2, [9.5, 0.24, 27], 0, "wave", "smile"), kf(swap2 + 1, OFF, 0, "idle", "smile")],
+        "cit1_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap2, OFF, 0, "idle", "smile"), kf(swap2 + 1, [9.5, 0.24, 27], 0, "celebrate", "laugh", bubble="FREEDOM!"), kf(S7 - 1, [9.5, 0.24, 27], 0, "celebrate", "smile")],
+        "cit2": [kf(S6, [9.5, 0.24, 32], 0, "wipe_nose", "smile", prop="tissue_wipe"), kf(swap2, [9.5, 0.24, 32], 0, "wave", "smile"), kf(swap2 + 1, OFF, 0, "idle", "smile")],
         "cit2_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap2, OFF, 0, "idle", "smile"), kf(swap2 + 1, [9.5, 0.24, 32], 0, "celebrate", "laugh"), kf(S7 - 1, [9.5, 0.24, 32], 0, "celebrate", "smile")],
-        "cit3": [kf(S6, [-5.0, 0, 18], 0, "talk", "smile"), kf(swap3, [-5.0, 0, 18], 0, "wave", "smile"), kf(swap3 + 1, OFF, 0, "idle", "smile")],
+        "cit3": [kf(S6, [-5.0, 0, 18], 0, "wipe_nose", "smile", prop="tissue_wipe"), kf(swap3, [-5.0, 0, 18], 0, "wave", "smile"), kf(swap3 + 1, OFF, 0, "idle", "smile")],
         "cit3_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap3, OFF, 0, "idle", "smile"), kf(swap3 + 1, [-5.0, 0, 18], 0, "celebrate", "laugh"), kf(S7 - 1, [-5.0, 0, 18], 0, "celebrate", "smile")],
-        "cit4": [kf(S6, [5.0, 0, 18], 0, "talk", "smile"), kf(swap3, [5.0, 0, 18], 0, "wave", "smile"), kf(swap3 + 1, OFF, 0, "idle", "smile")],
+        "cit4": [kf(S6, [5.0, 0, 18], 0, "wipe_nose", "smile", prop="tissue_wipe"), kf(swap3, [5.0, 0, 18], 0, "wave", "smile"), kf(swap3 + 1, OFF, 0, "idle", "smile")],
         "cit4_free": [kf(S6, OFF, 0, "idle", "smile"), kf(swap3, OFF, 0, "idle", "smile"), kf(swap3 + 1, [5.0, 0, 18], 0, "celebrate", "laugh"), kf(S7 - 1, [5.0, 0, 18], 0, "celebrate", "smile")],
     }
 
@@ -571,11 +604,12 @@ def scenes(T):
     b25 = T.B["b25"]
     slip_f = S7 + 22
     s7_cams = (
-        cover(S7, b25, [
-            lambda a, b: shot(a, b, [0, 8.5, 44], [2, 8.0, 42], [0, 2.8, 24], [0, 2.5, 24], 58),
-        ], target_sec=2.6)
+        split_shots(S7, b25, [
+            lambda a, b: floor_pov(a, b, [0.0, 0, 24], dist=10.5, side=1.5),
+            lambda a, b: dutch_close(a, b, [0.0, 0, 24], dist=9.0, tilt_deg=-7.5),
+        ])
         + split_shots(b25, S8, [
-            lambda a, b: shot(a, b, [0, 9.5, 46], [0, 8.8, 43], [0, 3.8, 24], [0, 3.8, 24], 56),
+            lambda a, b: worms_eye(a, b, [0, 0, 22], dist=11.5, side=1.5),
         ])
     )
 
@@ -587,18 +621,22 @@ def scenes(T):
         ]
     )
 
+    s7_labels = [
+        {"text": "SLIP!", "pos": [0.0, 2.8, 24.0], "color": "#FDE047", "scale": 1.0},
+    ]
+
     s7_chars = {
         "mayor_black": [
             kf(S7, [-5.0, 0, 24], HALF, "walk", "angry"),
             kf(slip_f, [0.0, 0, 24], HALF, "faceplant", "panic"),
-            kf(slip_f + 18, [0.0, 0, 24], 0, "knocked", "panic"),
-            kf(b25 - 1, [0.0, 0, 24], 0, "knocked", "sad"),
+            kf(slip_f + 18, [0.0, 0, 24], 0, "knocked", "xx_eyes"),
+            kf(b25 - 1, [0.0, 0, 24], 0, "knocked", "xx_eyes"),
             kf(b25, OFF, 0, "idle", "sad"),
         ],
         "cop1": [
             kf(S7, [-9.0, 0, 20], face([-9.0, 0, 20], [0, 0, 24]), "idle", "deadpan"),
             kf(slip_f + 10, [-5.2, 0, 23], face([-5.2, 0, 23], [0, 0, 24]), "walk", "angry"),
-            kf(b25 - 1, [-5.2, 0, 23], face([-5.2, 0, 23], [0, 0, 24]), "point", "angry"),
+            kf(b25 - 1, [-5.2, 0, 23], face([-5.2, 0, 23], [0, 0, 24]), "point", "angry", bubble="ARRESTED!"),
             kf(S8 - 1, [-5.2, 0, 23], 0, "idle", "smile"),
         ],
         "cop2": [
@@ -614,8 +652,8 @@ def scenes(T):
         "pickles_mayor": [
             kf(S7, OFF, 0, "idle", "smile"),
             kf(b25 - 1, OFF, 0, "idle", "smile"),
-            kf(b25, [0, 0, 22], 0, "hero_pose", "laugh"),
-            kf(S8 - 1, [0, 0, 22], 0, "celebrate", "smile"),
+            kf(b25, [0, 0, 22], 0, "hero_pose", "laugh", prop="trophy", bubble="NEW MAYOR!"),
+            kf(S8 - 1, [0, 0, 22], 0, "celebrate", "smile", prop="trophy"),
         ],
         "mom_free": hold(S7, S8 - 1, [-9.5, 0.24, 30], face([-9.5, 0.24, 30], [0, 0, 22]), "celebrate", "laugh"),
         "cit1_free": hold(S7, S8 - 1, [9.5, 0.24, 30], face([9.5, 0.24, 30], [0, 0, 22]), "celebrate", "laugh"),
@@ -627,10 +665,11 @@ def scenes(T):
     b27, b28 = T.B["b27"], T.B["b28"]
     s8_cams = (
         cover(S8, b27, [
-            lambda a, b: shot(a, b, [0, 9.5, 46], [-2, 9.0, 44], [0, 3.8, 24], [0, 3.8, 24], 58),
+            lambda a, b: low_angle(a, b, [-3.0, 0, 22], dist=14.0, side=-1.5),
+            lambda a, b: over_shoulder(a, b, [-3.0, 0, 22], [9.5, 0.24, 28], side=-2.0, back=4.8),
         ], target_sec=2.8)
         + split_shots(b27, b28, [
-            lambda a, b: shot(a, b, [4, 8.5, 44], [1, 8.0, 42], [2, 3.6, 24], [2, 3.6, 24], 56),
+            lambda a, b: dutch_close(a, b, [3.0, 0, 22], dist=8.5, tilt_deg=6.5),
         ])
         + split_shots(b28, S9, [
             lambda a, b: shot(a, b, [0, 10.5, 48], [0, 9.5, 45], [0, 3.8, 24], [0, 3.8, 24], 60),
@@ -647,16 +686,20 @@ def scenes(T):
         ]
     )
 
+    s8_labels = [
+        {"text": "FREE ICE CREAM!", "pos": [-3.0, 7.0, 22.0], "color": "#FDE047", "scale": 1.15},
+    ]
+
     s8_chars = {
         "pickles_mayor": [
-            kf(S8, [-3.0, 0, 22], 0, "talk", "smile"),
-            kf(b27, [-3.0, 0, 22], face([-3.0, 0, 22], [3.0, 0, 22]), "point", "laugh"),
+            kf(S8, [-3.0, 0, 22], 0, "talk", "smile", prop="mic", bubble="FREE ICE CREAM!"),
+            kf(b27, [-3.0, 0, 22], face([-3.0, 0, 22], [3.0, 0, 22]), "point", "laugh", prop="mic"),
             kf(b28, [-3.0, 0, 22], 0, "celebrate", "laugh"),
             kf(S9 - 1, [-3.0, 0, 22], 0, "celebrate", "smile"),
         ],
         "mayor_unicorn": [
-            kf(S8, [3.0, 0, 22], 0, "idle", "sad"),
-            kf(b27, [3.0, 0, 22], 0, "sad_down", "sad"),
+            kf(S8, [3.0, 0, 22], 0, "sit", "sad", prop="sweat_drop"),
+            kf(b27, [3.0, 0, 22], 0, "sad_down", "sad", bubble="Why pink?!"),
             kf(S9 - 1, [3.0, 0, 22], 0, "idle", "deadpan"),
         ],
         "mom_free": hold(S8, S9 - 1, [-9.5, 0.24, 28], face([-9.5, 0.24, 28], [0, 0, 22]), "celebrate", "laugh"),
@@ -673,29 +716,27 @@ def scenes(T):
         split_shots(S9, b30, [
             lambda a, b: shot(a, b, [0, 10.0, 46], [0, 9.5, 44], [0, 3.8, 24], [0, 3.8, 24], 58),
         ])
-        + cover(b30, b31, [
-            lambda a, b: shot(a, b, [-3, 9.0, 44], [0, 8.5, 42], [0, 3.8, 24], [0, 3.8, 24], 56),
-        ], target_sec=2.3)
-        + split_shots(b31, T.END, [
-            lambda a, b: shot(a, b, [0, 8.8, 43], [0, 8.8, 43], [0, 3.8, 24], [0, 3.8, 24], 56, shake=0.05),
+        + split_shots(b30, T.END, [
+            lambda a, b: low_angle(a, b, [0, 0, 22], dist=14.0, side=2.0),
+            lambda a, b: dutch_close(a, b, [0, 0, 22], dist=9.5, side=-1.5, tilt_deg=9.0, shake=0.06),
         ])
     )
 
     s9_chars = {
         "pickles_mayor": [
             kf(S9, [0, 0, 22], 0, "hero_pose", "smile"),
-            kf(b30, [0, 0, 22], 0, "stare_palms", "shocked"),
-            kf(b31, [0, 0, 22], 0, "idle", "shocked"),
+            kf(b30, [0, 0, 22], 0, "stare_palms", "shocked", prop="sweat_drop", bubble="WAIT WHAT?!"),
+            kf(b31, [0, 0, 22], 0, "idle", "shocked", prop="sweat_drop"),
             kf(T.END, [0, 0, 22], 0, "idle", "shocked"),
         ],
         "cit1_free": [
             kf(S9, [7.0, 0, 24], face([7.0, 0, 24], [0, 0, 22]), "celebrate", "smile"),
-            kf(b30, [7.0, 0, 24], face([7.0, 0, 24], [0, 0, 22]), "point", "shocked"),
-            kf(T.END, [7.0, 0, 24], face([7.0, 0, 24], [0, 0, 22]), "point", "shocked"),
+            kf(b30, [7.0, 0, 24], face([7.0, 0, 24], [0, 0, 22]), "point", "shocked", prop="phone"),
+            kf(T.END, [7.0, 0, 24], face([7.0, 0, 24], [0, 0, 22]), "point", "shocked", prop="phone"),
         ],
         "cop1": [
             kf(S9, [-6.5, 0, 24], face([-6.5, 0, 24], [0, 0, 22]), "idle", "smile"),
-            kf(b30, [-6.5, 0, 24], face([-6.5, 0, 24], [0, 0, 22]), "point", "angry"),
+            kf(b30, [-6.5, 0, 24], face([-6.5, 0, 24], [0, 0, 22]), "point", "angry", prop="phone", bubble="REPORTED!"),
             kf(T.END, [-6.5, 0, 24], face([-6.5, 0, 24], [0, 0, 22]), "point", "angry"),
         ],
         "mom_free": hold(S9, T.END, [-9.5, 0.24, 30], face([-9.5, 0.24, 30], [0, 0, 22]), "idle", "shocked"),
@@ -703,13 +744,13 @@ def scenes(T):
     }
 
     return [
-        {"id": "s1_intro", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": 0, "endFrame": S2, "cameraShots": s1_cams, "characters": s1_chars, "world": s1_props},
+        {"id": "s1_intro", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": 0, "endFrame": S2, "cameraShots": s1_cams, "characters": s1_chars, "world": s1_props, "worldLabels": s1_labels, "screenOverlay": "horror_vignette"},
         {"id": "s2_enter", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S2, "endFrame": S3, "cameraShots": s2_cams, "characters": s2_chars},
-        {"id": "s3_arrest", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S3, "endFrame": S4, "cameraShots": s3_cams, "characters": s3_chars},
-        {"id": "s4_mayor", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S4, "endFrame": S5, "cameraShots": s4_cams, "characters": s4_chars, "world": s4_props},
-        {"id": "s5_flag", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S5, "endFrame": S6, "cameraShots": s5_cams, "characters": s5_chars, "world": s5_props},
-        {"id": "s6_revolution", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S6, "endFrame": S7, "cameraShots": s6_cams, "characters": s6_chars},
-        {"id": "s7_banana", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S7, "endFrame": S8, "cameraShots": s7_cams, "characters": s7_chars, "world": s7_props},
-        {"id": "s8_laws", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S8, "endFrame": S9, "cameraShots": s8_cams, "characters": s8_chars, "world": s8_props},
-        {"id": "s9_ending", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S9, "endFrame": T.END, "cameraShots": s9_cams, "characters": s9_chars},
+        {"id": "s3_arrest", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S3, "endFrame": S4, "cameraShots": s3_cams, "characters": s3_chars, "screenOverlay": "horror_vignette"},
+        {"id": "s4_mayor", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S4, "endFrame": S5, "cameraShots": s4_cams, "characters": s4_chars, "world": s4_props, "worldLabels": s4_labels},
+        {"id": "s5_flag", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S5, "endFrame": S6, "cameraShots": s5_cams, "characters": s5_chars, "world": s5_props, "worldLabels": s5_labels},
+        {"id": "s6_revolution", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S6, "endFrame": S7, "cameraShots": s6_cams, "characters": s6_chars, "world": s6_props, "worldLabels": s6_labels, "screenOverlay": "warm_love"},
+        {"id": "s7_banana", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S7, "endFrame": S8, "cameraShots": s7_cams, "characters": s7_chars, "world": s7_props, "worldLabels": s7_labels},
+        {"id": "s8_laws", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S8, "endFrame": S9, "cameraShots": s8_cams, "characters": s8_chars, "world": s8_props, "worldLabels": s8_labels},
+        {"id": "s9_ending", "location": "pickles_city", "schoolName": "BLACKVILLE", "startFrame": S9, "endFrame": T.END, "cameraShots": s9_cams, "characters": s9_chars, "screenOverlay": "crt"},
     ]

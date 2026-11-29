@@ -168,7 +168,7 @@ def top_down(a, b, center, height=16.5, dist=3.0, fov=52, shake=None):
                 [x, y + 1.2, z], [x, y + 1.2, z], fov, shake)
 
 
-def doorway_peek(a, b, viewer_pos, target_pos, side=1.6, height=3.8, back=4.2, fov=44, shake=None):
+def doorway_peek(a, b, viewer_pos, target_pos, side=3.8, height=4.4, back=6.5, fov=46, shake=None):
     """Peeking / tight-gap framing from behind an edge/doorframe toward target."""
     vx, vy, vz = viewer_pos
     tx, ty, tz = target_pos
@@ -181,8 +181,8 @@ def doorway_peek(a, b, viewer_pos, target_pos, side=1.6, height=3.8, back=4.2, f
     return shot(a, b, cam0, cam1, [tx, ty + 3.5, tz], [tx, ty + 3.5, tz], fov, shake)
 
 
-def over_shoulder(a, b, viewer_pos, target_pos, side=2.4, height=4.4, back=5.0, fov=54, shake=None):
-    """Over-the-shoulder shot from behind viewer_pos looking toward target_pos."""
+def over_shoulder(a, b, viewer_pos, target_pos, side=3.8, height=5.0, back=6.8, fov=54, shake=None):
+    """Over-the-shoulder shot from behind viewer_pos looking toward target_pos (clears MIN_CAM_DIST & ray checks)."""
     vx, vy, vz = viewer_pos
     tx, ty, tz = target_pos
     dx, dz = tx - vx, tz - vz
